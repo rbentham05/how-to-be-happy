@@ -570,10 +570,10 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px #fff,0 0 
 @media (prefers-reduced-motion:reduce){input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{transform:none}}
 
 /* slightly deeper light blue */
-:root{--page:#e9f2fc;--band:#dbe8f7}
-.top{background:rgb(233 242 252/.82)}
-.mlist div,.wi-money p,.wkey{background:#eff5fd}
-.scorecard,.wi-out{background:linear-gradient(180deg,#e3eefb 0%,#fff 60%)}
+:root{--page:#eff5fd;--band:#e2edf9}
+.top{background:rgb(239 245 253/.82)}
+.mlist div,.wi-money p,.wkey{background:#f3f8fe}
+.scorecard,.wi-out{background:linear-gradient(180deg,#e8f1fc 0%,#fff 60%)}
 .foot{background:#f6f9fe}
 /* compare: options first */
 .optsbox.first{margin-top:8px}

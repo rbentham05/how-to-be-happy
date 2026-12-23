@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Be Happy</title>
+<meta name="claude:search" content="An interactive happiness calculator built from published happiness-economics research. Rate your work, people, money and mind on simple 1 to 10 sliders to get a life-satisfaction score with a plain-words summary, then compare two careers side by side over several years. Clean blue and white design with a score gauge, bars and a source table; like a well-being or life-satisfaction calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<style>
+:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#1b2433;--mute:#5f6b7a;--line:#dde3ea;--hero:#0a3d75;--a:#00356b;--b:#a32a2a;--c:#9a7b1c;--ok:#2f6b3f;--soft:#f3f6fa}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#ffffff}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Times New Roman',Times,serif;overflow-x:clip}
+h1,h2,h3{font-family:'Times New Roman',Times,serif;font-weight:700;line-height:1.08;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--hero);color:#fff;padding:28px 0 0}
+header h1{font-size:clamp(34px,5vw,50px)}
+header p{margin:8px 0 18px;max-width:62ch;color:#d6e4f3}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;min-height:48px;display:flex;align-items:center;padding:0 18px;border-radius:12px 12px 0 0;color:#d6e4f3;text-decoration:none;font-weight:500}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap">
+  <h1>How to Be Happy</h1>
+  <p>Rate your life on simple sliders. Every number behind your score comes from a published study, and you decide how much each thing matters to you.</p>
+  <nav class="tabs" id="nav"><a href="#you">You, right now</a><a href="#compare">Compare two careers</a><a href="#how">How it works</a></nav>
+</div></header>
+
+<style>
+main{padding:24px 0 90px}
+.view{display:none}.view.on{display:block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.c3{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,380px);grid-template-areas:"w f s";gap:20px;align-items:start}
+.c3>.wcol{grid-area:w;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.c3>#youForm{grid-area:f}.c3>.score{grid-area:s}
+@media(max-width:1180px){.c3{grid-template-columns:minmax(0,1fr) minmax(0,380px);grid-template-areas:"w s" "f s"}.c3>.wcol{position:static;max-height:none}}
+@media(max-width:900px){.c3{grid-template-columns:minmax(0,1fr);grid-template-areas:"w" "f" "s"}}
+.wcol .q{padding:6px 0}.wcol .qh label{font-size:14px}
+.est{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--a);color:var(--a);background:var(--card);cursor:pointer;font-weight:500;margin-top:8px}
+.estout{font-size:13px;color:var(--mute);margin-top:6px}.estout a{color:var(--a)}
+.card{background:var(--card);border-radius:18px;padding:20px;border:1px solid var(--line);margin-bottom:16px}
+.card h2{font-size:24px;margin-bottom:4px}
+.card>p.note{margin:0 0 12px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.qh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.qh label{font-weight:500}
+.val{flex:none;font-weight:600;background:var(--soft);color:var(--a);border-radius:20px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;height:36px;accent-color:var(--a);margin:4px 0 0}
+input[type=number],select{min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;margin-top:6px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:500}
+.tog input{width:22px;height:22px;accent-color:var(--a);flex:none}
+.pair .q,.q .q{border-top:0}.q .q{padding:4px 0 0 34px}
+details.more{margin-top:4px}details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--a);font-weight:600}
+</style>
+<style>
+.score{position:sticky;top:12px}
+@media(max-width:900px){.score{position:static}}
+.big{font-family:'Times New Roman',Times,serif;font-size:clamp(64px,10vw,92px);font-weight:700;line-height:1}
+.big small{font-size:22px;color:var(--mute);font-weight:500}
+.gauge{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--b),#f1c27d 55%,var(--a));margin:16px 0 26px}
+.gauge .me{position:absolute;top:-6px;width:6px;height:26px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+.gauge .avg{position:absolute;top:18px;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.gauge .avg::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:6px;background:var(--mute)}
+.say{background:var(--soft);border-radius:12px;padding:14px 16px;margin:12px 0;font-size:15px}
+.say b.up{color:var(--a)}.say b.dn{color:var(--b)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border-radius:20px;padding:3px 10px;font-size:13px;border:1px solid var(--line)}
+.chip.yes{color:var(--ok);border-color:var(--ok)}.chip.no{color:var(--b);border-color:var(--b)}
+.bars{display:grid;gap:7px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px}
+.track{position:relative;height:12px}
+.track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.fill{position:absolute;top:0;height:12px;border-radius:4px}.fill.p{background:var(--a);left:50%}.fill.n{background:var(--b);right:50%}
+.bar b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.mood{display:flex;gap:14px;align-items:baseline;margin-top:6px}.mood .n{font-family:'Times New Roman',Times,serif;font-size:36px;font-weight:700}
+.pill{display:none}
+@media(max-width:900px){.pill{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:5;justify-content:space-between;align-items:center;gap:10px;background:var(--hero);color:#fff;border-radius:16px;padding:10px 16px;box-shadow:0 6px 20px rgb(0 0 0/.25);text-decoration:none}.pill b{font-family:'Times New Roman',Times,serif;font-size:24px}}
+</style>
+<main><div class="wrap">
+
+<section class="view" id="v-you">
+  <div class="c3">
+    <aside class="card wcol" id="wCard"></aside>
+    <div id="youForm"></div>
+    <aside class="card score" id="scoreCard" aria-live="polite">
+      <div class="note">Your life satisfaction this year</div>
+      <div class="big" id="sc">–</div>
+      <div class="gauge"><span class="avg" style="left:71.6%">average 7.16</span><span class="me" id="me"></span></div>
+      <div class="say" id="say"></div>
+      <div class="chips" id="floor"></div>
+      <h3 style="font-size:18px;margin-top:14px">What moves your score</h3>
+      <div class="note">Points out of 10. Green lifts you, red drags you down.</div>
+      <div class="bars" id="bars"></div>
+      <h3 style="font-size:18px;margin-top:18px">Your time off</h3>
+      <div class="note">How much your hours outside work lift your mood. This is a separate score from life satisfaction, so it isn’t added to the number above.</div>
+      <div class="mood"><span class="n" id="mood">–</span><span class="note">mood in a typical waking hour</span></div>
+      <div class="say" id="moodNote"></div>
+    </aside>
+  </div>
+  <a class="pill" href="#scoreCard" id="pillYou"><span>Your score</span><b id="pillSc">–</b></a>
+</section>
+
+<style>
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.presets button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.presets button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+@media(max-width:700px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res .d{grid-column:1/-1}}
+.res .k{background:var(--soft);border-radius:14px;padding:14px}
+.res .v{font-family:'Times New Roman',Times,serif;font-size:44px;font-weight:700;line-height:1.05}
+.res .A .v{color:var(--a)}.res .B .v{color:var(--b)}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+@media(max-width:760px){.jobs{grid-template-columns:minmax(0,1fr)}}
+.job{border-top:6px solid var(--a)}.job.B{border-top-color:var(--b)}.job.C{border-top-color:var(--c)}
+.job.C .val{color:#8a6200}.job.C input[type=range]{accent-color:var(--c)}
+.res .C .v{color:#8a6200}
+.job input.name{font-family:'Times New Roman',Times,serif;font-size:22px;font-weight:700;border:0;border-bottom:2px dashed var(--line);background:none;width:100%;min-height:46px;margin:0 0 6px}
+.job.B .val{color:var(--b)}.job.B input[type=range]{accent-color:var(--b)}
+#chart{width:100%;height:220px;display:block}
+.chartbox{position:relative}
+#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;margin:10px 0 0}.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+.setrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}
+</style>
+<section class="view" id="v-compare">
+  <div class="card">
+    <h2>Which job would make you happier?</h2>
+    <p class="note">Compare two or three jobs as they’d feel in a typical year right now. Your people and mind come from the first tab and stay the same, so only the job, the city and your savings change. The numbers filled in are made-up examples.</p>
+    <div class="res" id="res"></div>
+    <div class="h2h" id="h2h"></div>
+    <div class="say" id="cmpSay"></div>
+    <h3 style="font-size:18px">Why the top job comes out ahead</h3><div class="note" id="dnote"></div><div class="bars" id="dbars"></div>
+  </div>
+  <div class="card" id="cityCard"></div>
+  <div class="jobs" id="jobs"></div>
+  <div style="margin:4px 0 16px"><button type="button" class="est" id="addJob">Add a third job</button></div>
+  <a class="pill" href="#res" id="pillCmp"><span>Top job</span><b id="pillD">–</b></a>
+</section>
+
+<style>
+.eq{background:var(--soft);border-radius:12px;padding:16px 20px;font-family:'Times New Roman',Times,serif;font-size:19px;line-height:2.1}
+.eq var{font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.tag.c{color:var(--ok)}.tag.d{color:var(--a)}.tag.i{color:var(--b)}
+.how p,.how li{max-width:74ch}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="view how" id="v-how"><div class="card">
+  <h2>How the equation works</h2>
+  <p>A typical year gets a life-satisfaction score out of 10. The job comparison scores each job as it would feel right now. The discount factor β belongs to the lifetime version of the equation in the paper; the site doesn’t plan future years, because raises, promotions and spending would all be guesses.</p>
+  <div class="eq">
+    <div><var>U<sub>t</sub></var> = 7.16 + Floor<sub><var>t</var></sub> + Σ<sub><var>i</var></sub> <var>w<sub>i</sub></var> × <var>x<sub>i,t</sub></var></div>
+    <div>Floor<sub><var>t</var></sub> = job + partner + cash cushion + mental health</div>
+    <div>Lifetime (paper) = Σ<sub><var>t</var></sub> β<sup><var>t</var></sup> <var>U<sub>t</sub></var> ÷ Σ<sub><var>t</var></sub> β<sup><var>t</var></sup></div>
+  </div>
+  <ul>
+    <li><b>7.16</b> is the average life satisfaction in the German Socio-Economic Panel, the survey most of these numbers come from (calculated from Clark et al. 2008, Table 1).</li>
+    <li><b>The floor</b> is the four things everybody needs. It has fixed research sizes and no “matters to you” slider.</li>
+    <li><b><var>x</var></b> is each other part of life, in points out of 10. A 1-to-10 answer is placed on a straight line: 1 = none of it, 10 = the study’s “often/always” or “very true” group.</li>
+    <li><b><var>w</var></b> is how much it matters to you: your 1-to-10 rating ÷ 5. The default, 5, is the research average (1×); 10 makes it count double.</li>
+    <li><b>β</b>, in the paper’s lifetime version, is 0.97 (class). Benjamin et al. (2014, p. 16) find real people act more like 0.91.</li>
+  </ul>
+  <h3 style="margin-top:18px">Every number and where it comes from</h3>
+  <p class="note"><span class="tag c">Confirmed</span> printed in the study · <span class="tag d">Converted</span> the study’s number turned into points out of 10 · <span class="tag i">Choice</span> a modelling choice, not a finding</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Part of life</th><th>Most it can move you</th><th>Source</th><th>Study design</th><th>How</th></tr></thead><tbody id="src"></tbody></table></div>
+  <h3 style="margin-top:18px">Converting between studies</h3>
+  <p>Studies that report in standard deviations are multiplied by 1.81, the standard deviation of life satisfaction in the same German survey. As a check, Clark et al. (2017)’s U.S. income effect converts to 0.35 points per log of income, close to Stutzer and Frey’s 0.32 from a different study. Results in dollars are turned into points with the income effect: giving up 20% of pay = 0.323 × ln(1 ÷ 0.8) = 0.07 points.</p>
+  <h3 style="margin-top:18px">Checked in the studies, but not scored</h3>
+  <ul>
+    <li><b>Prestige.</b> Di Tella et al. (2010) find status lasts longer than raises, but in units that can’t be put on this scale, and the medical students in Benjamin et al. (2014) didn’t expect prestige to make them happier. Rather than guess a number, the site leaves it out.</li>
+    <li><b>Friends’ income.</b> Clark et al. (2017, Table 8) find your peers’ income partly cancels yours, but it’s reported in standard units whose scale for “peers” isn’t clear enough to convert safely.</li>
+    <li><b>Losses hurting more than gains</b> (Di Tella et al. 2010, p. 836) and <b>raises fading</b> only matter when pay changes over time; the site scores one year.</li>
+    <li><b>Debt.</b> Ruberton et al. (2016) find debt works only through money worries (its total effect isn’t significant), so your money-stress answer already covers it.</li>
+    <li><b>Country of parents.</b> Glass et al. (2016, Table 3) rank parents’ happiness by country (U.S. last), but on a logged scale, with U.S. data from a different survey they warn against comparing directly.</li>
+    <li><b>How long you’ve been married.</b> Stutzer and Frey (2006) find the boost peaks around the wedding and partly fades; the site uses their average.</li>
+    <li><b>Age.</b> Happiness dips in midlife (Grover and Helliwell 2014, pp. 9–10), but the studies give no single age curve to plug in.</li>
+    <li><b>Seeing friends or family most days</b> (about £85,000 a year, Powdthavee 2008) is only reported second-hand in Grover and Helliwell (2014), so it’s a floor check, not a score.</li>
+    <li><b>Activities left off the list</b> on purpose: sex (+14.20) and drinking alcohol (+5.73) are in Bryson and MacKerron’s Table 3.</li>
+  </ul>
+  <h3 style="margin-top:18px">What this can’t tell you</h3>
+  <ul>
+    <li>Most studies show what goes along with happiness, not proof of cause. The lottery and Mas and Pallais results come closest to cause.</li>
+    <li>Adding effects from different studies assumes they don’t overlap. Some do: Ruberton et al. (2016) found income stops mattering once cash in the bank is counted.</li>
+    <li>The data come mostly from Germany, Britain, Australia, Sweden and the U.S. Pay is compared with the U.S. median household income of $87,460 (U.S. Census Bureau, <i>Income in the United States: 2025</i>).</li>
+    <li>Mental health: the study only records whether someone was ever diagnosed. This tool scores how much it affects you now, so someone who is diagnosed but doing well on treatment scores close to zero.</li>
+    <li>De Neve and Ward’s job factors are from one cross-section, measured together in one model, so they add up without double counting each other; the other studies are added on top, which assumes they don’t overlap.</li>
+    <li>Kids: only the first child is scored. The second and third children, and the age you have kids, are only shown in a figure in Myrskylä and Margolis (2014), so they aren’t scored.</li>
+    <li>Friends and family closeness has no number that can be converted, so it’s a floor check, not a score.</li>
+    <li>City and cost of living enter through savings: a cheaper city leaves more money each month, which builds your cash cushion. Pay is not adjusted for city prices, because there is no sourced price index in this tool.</li>
+  </ul>
+</div></section>
+</div></main>
+
+<style>
+/* refined theme */
+header{background:var(--bg);color:var(--ink);padding:0;border-bottom:1px solid var(--line)}
+header::before{content:"";display:block;height:6px;background:var(--hero)}
+header .wrap{padding-top:28px}
+header h1{color:var(--a);font-size:clamp(34px,4.6vw,48px);font-weight:700;letter-spacing:-.01em}
+header p{color:var(--mute);margin:8px 0 20px;font-size:17px}
+.tabs{gap:28px;border-top:1px solid var(--line)}
+.tabs a{padding:0;min-height:52px;border-radius:0;color:var(--mute);border-bottom:2px solid transparent;font-size:17px}
+.tabs a:hover{color:var(--a)}
+.tabs a[aria-current=page]{background:none;color:var(--a);border-bottom-color:var(--a)}
+main{padding:32px 0 90px}
+h1,h2,h3{color:var(--a)}
+.card{border-radius:4px;padding:24px;box-shadow:none}
+.card h2{font-size:26px;margin-bottom:6px}
+.q{padding:14px 0}
+.qh label{font-weight:400}
+.val{background:none;padding:0;color:var(--a);font-weight:700;font-size:17px}
+input[type=range]{accent-color:var(--a)}
+input[type=number],input[type=text],select{border-radius:3px!important}
+.tog{font-weight:400}.tog input{accent-color:var(--a)}
+details.more summary{color:var(--a);font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.big{color:var(--a);font-weight:700}
+.gauge{height:6px;border-radius:0;background:var(--line);margin:18px 0 28px}
+.gauge .me{top:-7px;width:3px;height:20px;border-radius:0;background:var(--a)}
+.say{border-radius:3px;background:var(--soft);font-size:16px}
+.say b.up{color:var(--a)}.say b.dn{color:var(--b)}
+.chip{border-radius:3px;font-size:13px}
+.fill{border-radius:1px}.fill.p{background:var(--a)}.fill.n{background:var(--b)}
+.est,.presets button{border-radius:3px!important;font-weight:400}
+.res .k{border-radius:3px}
+.res .A .v{color:var(--a)}
+.job{border-top-width:3px}
+.job input.name{font-weight:700;color:var(--a);border-bottom:1px solid var(--line)}
+.eq{border-radius:3px;color:var(--a)}
+.tag{border-radius:2px}
+@media(max-width:900px){.pill{border-radius:6px;background:var(--hero)}}
+</style>
+<style>
+/* header band + gray cards + bigger type */
+header{background:#0a3d75;color:#fff;border-bottom:0}
+header::before{display:none}
+header .wrap{padding-top:32px}
+header h1{color:#fff}
+header p{color:#c9d6e6}
+.tabs{border-top:1px solid rgba(255,255,255,.18)}
+.tabs a{color:#c9d6e6}
+.tabs a:hover{color:#fff}
+.tabs a[aria-current=page]{color:#fff;border-bottom-color:#fff}
+body{font-size:18px}
+.note{font-size:15px}
+.ends{font-size:14px}
+.qh label,.tog{font-size:18px}
+.wcol .qh label{font-size:16px}
+.bar{font-size:15px}
+.chip{font-size:14px}
+.card{background:#e8ebf0;border-color:#d2d9e2}
+.card input[type=number],.card input[type=text],.card select{background:#fff}
+.say{background:#fff;border:1px solid #dfe4ea}
+.res .k{background:#fff;border:1px solid #dfe4ea}
+.eq{background:#fff;border:1px solid #dfe4ea}
+.card .scroll table{background:#fff}
+</style>
+<style>
+/* v9 look */
+header{background:linear-gradient(120deg,#08305e 0%,#0a3d75 55%,#1456a0 100%)}
+header h1{font-size:clamp(38px,5vw,56px);letter-spacing:-.015em}
+.tabs{gap:8px;border-top:0;padding-bottom:16px}
+.tabs a{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:#dbe6f3;font-weight:700}
+.tabs a:hover{background:rgba(255,255,255,.1);color:#fff}
+.tabs a[aria-current=page]{background:#fff;color:#0a3d75;border-color:#fff}
+.card{background:#e8ebf0;border:1px solid #d2d9e2;border-radius:10px;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 6px 22px rgba(10,61,117,.10)}
+.card h2{font-size:28px;color:#0a3d75}
+.qh label,.tog,.q>label{font-weight:700!important;color:#16233a}
+.ends{color:#6b7686}
+.val{color:#1456a0;font-size:19px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:8px;margin:12px 0 6px;background:linear-gradient(90deg,#1456a0 0 var(--p,50%),#cfd6e0 var(--p,50%) 100%);outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#0a3d75;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#0a3d75;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer}
+input[type=range]::-moz-range-track{background:transparent}
+.job.B input[type=range]{background:linear-gradient(90deg,#b4232f 0 var(--p,50%),#cfd6e0 var(--p,50%) 100%)}
+.job.B input[type=range]::-webkit-slider-thumb{background:#b4232f}
+.job.C input[type=range]{background:linear-gradient(90deg,#a87b00 0 var(--p,50%),#cfd6e0 var(--p,50%) 100%)}
+.job.C input[type=range]::-webkit-slider-thumb{background:#a87b00}
+/* score panel pops */
+.score{background:#0a3d75;border-color:#0a3d75;color:#fff}
+.score .note,.score .ends{color:#b9cbe2}
+.score h3{color:#fff}
+.score .big{color:#fff}.score .big small{color:#b9cbe2}
+.score .gauge{height:10px;border-radius:10px;background:linear-gradient(90deg,#e25d5d,#f2c94c 55%,#5ec28a)}
+.score .gauge .me{background:#fff;width:5px;height:26px;top:-8px;border-radius:3px;box-shadow:0 0 0 2px #0a3d75;transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.score .gauge .avg{color:#b9cbe2}.score .gauge .avg::before{background:#b9cbe2}
+.score .say{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff}
+.score .say b.up{color:#8fd1a8}.score .say b.dn{color:#ff9a8f}
+.score .chip{border-color:rgba(255,255,255,.3);color:#fff;background:rgba(255,255,255,.06)}
+.score .chip.yes{border-color:#8fd1a8;color:#8fd1a8}.score .chip.no{border-color:#ff9a8f;color:#ff9a8f}
+.score .bar span{color:#e6eef8}.score .bar b{color:#fff;font-weight:700}
+.score .track::before{background:rgba(255,255,255,.4)}
+.score .fill.p{background:#5ec28a}.score .fill.n{background:#ff7b72}
+.score .mood .n{color:#f2c94c}
+.fill{transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.fill.p{background:#1f8a57}.fill.n{background:#c23b3b}
+.say b.up{color:#1f8a57}
+.res .k{background:#fff;border:1px solid #d2d9e2;border-radius:10px;transition:transform .2s}
+.res .k.win{background:#0a3d75;border-color:#0a3d75}.res .k.win .v{color:#fff!important}.res .k.win .note{color:#b9cbe2}
+.est{border-radius:999px!important;border:1.5px solid #1456a0;color:#1456a0;font-weight:700}
+.est:hover{background:#1456a0;color:#fff}
+@media(max-width:900px){.pill{background:linear-gradient(120deg,#08305e,#1456a0)}}
+@media (prefers-reduced-motion:reduce){.fill,.gauge .me,.card{transition:none}}
+</style>
+<style>
+/* v10 */
+.card{background:#e3e7ec;border-color:#cdd5df}
+.card.score{background:#0a3d75;border-color:#0a3d75;color:#fff}
+.note,.ends,.q .ends span{color:#3f4a5a}
+.score .note,.score .ends{color:#c9d8ea}
+.h2h{position:relative;margin:18px 0 8px;padding:34px 0 56px}
+.h2h .rail{position:relative;height:12px;border-radius:12px;background:linear-gradient(90deg,#e25d5d,#f2c94c 55%,#5ec28a)}
+.h2h .tick{position:absolute;top:84px;font-size:13px;color:#3f4a5a;transform:translateX(-50%)}
+.h2h .pin{position:absolute;top:0;transform:translateX(-50%);transition:left .6s cubic-bezier(.2,.8,.2,1);text-align:center;white-space:nowrap}
+.h2h .pin b{display:block;font-size:13px;padding:3px 9px;border-radius:999px;color:#fff}
+.h2h .pin i{display:block;width:3px;height:16px;margin:0 auto;border-radius:2px}
+.h2h .pin.A b,.h2h .pin.A i{background:#0a3d75}.h2h .pin.B b,.h2h .pin.B i{background:#b4232f}.h2h .pin.C b,.h2h .pin.C i{background:#a87b00}
+.h2h .pin.low{top:46px}
+.res .k{position:relative;overflow:hidden}
+.res .k.win::before{content:"Comes out ahead";position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#f2c94c;color:#0a3d75;padding:2px 10px;border-radius:999px}
+.job{transition:transform .2s,box-shadow .2s}.job:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(10,61,117,.12)}
+@media (prefers-reduced-motion:reduce){.h2h .pin,.job{transition:none}.job:hover{transform:none}}
+</style>
+<script>
+{
+// ---------- research parameters ----------
+const SD = 1.812, BASE = 7.16;
+const P = {inc:0.323, ref:87460, unemp:-1.01, married:0.30, couple:0.20, bf:2, separated:-0.382,
+  cushion:2/Math.log(1000)/4.44*SD, cushionRef:1006, fin:0.71/4.44*SD, finMean:7.06, mental:-0.21/0.42*SD,
+  over:-0.23, tired:-0.210*SD, worry:-0.107*SD, family:-0.150*SD, cowork:0.107*SD, secure:0.103*SD,
+  growth:(0.079+0.047)*SD, promo:0.107*SD, control:(0.046+0.085)*SD, safety:-0.155*SD, flex:-0.040*SD, invest:0.29/Math.LN10/4.44*SD,
+  health:{none:0,mild:-(0.055+0.028)/2,moderate:-(0.131+0.144)/2,severe:-(0.412+0.407)/2},
+  boss:-0.323*Math.log(1/0.8), wfh:0.323*Math.log(1/0.92), commute:-0.037*SD/32.5, buytime:0.24*SD, widowed:-(0.257+0.245)/2, overBand:[[50,-(0.226+0.186)/2],[41,-(0.137+0.188)/2],[35,-(0.070+0.193)/2]], wake:7*(24-9.04)};
+const kidCurve = d => d===-3||d===-2?0.08:d===-1?0.30:d===0?0.32:d>=1&&d<=2?0.05:d>=3&&d<=4?0.03:d>=5&&d<=18?0.02:0;
+const adaptW = k => k<=0?1:k>=4?0.35:1-0.65*k/4;
+const r01 = r => (Math.min(10,Math.max(1,+r||1))-1)/9;
+
+const NAMES = {job:'Having a job',partner:'Partner',cushion:'Money worries',mental:'Mental health',income:'Pay',hours:'Hours over what you want',tired:'Tired after work',worry:'Worrying about work',family:'Work taking your social time',cowork:'Coworkers',secure:'Job security',boss:'Last-minute schedule',wfh:'Work from home',commute:'Commute',buytime:'Buying back time',kids:'Kids',prestige:'Prestige',growth:'Variety and learning',promo:'Room to get promoted',control:'Control over your work',safety:'Physical risk at work',flex:'Setting your own hours',invest:'Investments',health:'Physical health'};
+const PHRASE = {job:'having a job',partner:'your relationship',cushion:'how you feel about money',mental:'how your mental health is affecting you',income:'your pay',hours:'working more hours than you want',tired:'being too tired after work',worry:'worrying about work when you’re off',family:'work taking your social time',cowork:'your coworkers',secure:'job security',boss:'last-minute schedule changes',wfh:'working from home',commute:'your commute',buytime:'paying to buy back time',kids:'kids',prestige:'prestige',growth:'variety and learning at work',promo:'room to get promoted',control:'control over your work',safety:'physical risk at work',flex:'setting your own start and finish times',invest:'your investments',health:'a health condition'};
+const CMP = {cushion:'more money saved, so fewer money worries',hours:'fewer hours over what you want',tired:'being less tired after work',worry:'less worrying about work',family:'less of your social time taken',boss:'fewer last-minute schedule changes',commute:'a shorter commute',income:'higher pay',cowork:'better coworkers',secure:'more job security',wfh:'more working from home',prestige:'more prestige',growth:'more variety and learning',promo:'more room to get promoted',control:'more control over your work',safety:'less physical risk',flex:'less freedom to set your own hours'};
+const JOBQ = [
+  ['tired','How tired are you after work?','Never','Every day'],
+  ['worry','How often do you worry about work when you’re off?','Never','Always'],
+  ['family','How often does work take time away from your partner, family or friends?','Never','Always'],
+  ['cowork','How supportive and social are your coworkers?','Not at all','Very'],
+  ['secure','How secure is the job?','Could lose it any day','Rock solid'],
+  ['boss','How often does your boss change your schedule last-minute?','Never','All the time'],
+  ['wfh','How much can you work from home?','Never','Whenever I want'],
+  ['growth','How much variety is there, and how much do you learn?','Same thing every day','Always new'],
+  ['promo','How good are the chances of getting promoted?','None','Very good'],
+  ['control','How much control do you have over how and how fast you work?','None','Full control'],
+  ['flex','Can you set your own start and finish times?','Never','Fully'],
+  ['safety','How physically risky is the job?','Not at all','Very']];
+const WKEYS = ['income','hours','tired','worry','family','cowork','secure','growth','promo','control','flex','safety','boss','wfh','commute','buytime','invest','kids'];
+
+// ---------- state ----------
+const job = o => Object.assign({pay:100000,hours:45,tired:4,worry:4,family:3,cowork:7,secure:7,growth:7,promo:6,control:5,flex:3,safety:1,boss:2,wfh:4,commute:20,prestige:4},o);
+const ACTS = [
+  ['exercise','Exercise or sports',8.12,2.2],['social','Time with friends or family',6.38,4.1],['walk','Walking or hiking',6.18,2],
+  ['show','Concert, show or dance',9.29,1],['museum','Museum, gallery or library',8.77,1],['garden','Gardening',7.83,2],
+  ['hobby','Hobbies, arts or crafts',5.53,2],['meditate','Meditation or religious activities',4.95,1.0],['kids','Playing with kids',4.10,3],
+  ['pets','Time with pets',3.63,3],['music','Listening to music',3.56,3],['tv','Watching TV or movies',2.55,18.2],
+  ['games','Video or phone games',2.39,3],['reading','Reading',1.47,2],['phone','Texting and social media',0.56,5],
+  ['sing','Singing or performing',6.95,1],['nature','Being in nature, birdwatching',6.28,2],['fish','Fishing or hunting',5.82,3],['match','Going to a live game',4.39,3],
+  ['puzzle','Board games, cards or puzzles',3.07,2],['cook','Cooking',2.14,4],['podcast','Podcasts or audiobooks',1.41,3],['rest','Resting or relaxing',1.08,5],
+  ['other','Something else (journaling, anything)',null,2]];
+ACTS.sort((a,b)=>(a[0]==='other')-(b[0]==='other') || (b[2]??0)-(a[2]??0));
+const BLS = {exercise:1,social:1,meditate:1,tv:1};
+const EXJOBS = [
+  job({name:'',hint:'e.g. Investment banking',growth:7,promo:7,control:2,flex:1,safety:1,pay:190000,take:10500,hours:80,tired:9,worry:8,family:8,cowork:7,secure:5,boss:9,wfh:2,commute:20,prestige:9,city:'',rent:3500,other:2000}),
+  job({name:'',hint:'e.g. Sales and trading',growth:7,promo:6,control:5,flex:1,safety:1,pay:170000,take:9500,hours:55,tired:6,worry:5,family:4,cowork:8,secure:5,boss:2,wfh:1,commute:20,prestige:8,city:'',rent:3500,other:2000})];
+const JOB3 = job({name:'',hint:'e.g. Consulting',growth:8,promo:7,control:4,flex:3,safety:1,pay:110000,take:6800,hours:60,tired:7,worry:6,family:6,cowork:8,secure:6,boss:5,wfh:3,commute:20,prestige:7,city:'',rent:3500,other:2000});
+const DEF = {
+  you: Object.assign(job({pay:110000,hours:70,tired:8,worry:7,family:5,cowork:8,secure:6,boss:7,wfh:2,commute:25,prestige:8}),
+    {unemp:false,want:50,partner:'dating',bf:8,friends:8,kids:'none',cash:4000,invest:0,health:'none',stress:5,buytime:3,anx:3,sad:2,interf:2,wander:5,lift:6,
+     acts:Object.fromEntries(ACTS.map(([k,,,h])=>[k,{on:false,h}]))}),
+  w: Object.fromEntries(WKEYS.map(k=>[k,5])),
+  jobs: JSON.parse(JSON.stringify(EXJOBS)),
+  city:{same:true,name:'',rent:3500,other:2000},
+  set:{years:5,beta:0.97,adapt:true}, ltReset:1
+};
+let S;
+try { S = window.claude?.hot?.data?.S || JSON.parse(localStorage.getItem('happy-v3')||'null'); } catch(e) { S = null; }
+if (S && S.you && S.you.stress==null) S.you.stress = 5;
+if (S && S.jobs) S.jobs.forEach(j=>{delete j.pay5; for (const [k,v] of Object.entries({growth:7,promo:6,control:5,flex:3,safety:1})) if (j[k]==null) j[k]=v;});
+if (S && S.you) { for (const [k,v] of Object.entries({growth:7,promo:6,control:4,flex:2,safety:1,invest:0,health:'none'})) if (S.you[k]==null) S.you[k]=v; }
+if (S && S.you && S.you.acts) ACTS.forEach(([k,,,h])=>{ if (!S.you.acts[k]) S.you.acts[k]={on:false,h}; });
+if (S && S.you && S.you.acts && !S.ltReset) { Object.values(S.you.acts).forEach(a=>a.on=false); S.ltReset=1; }
+if (S && S.w) { delete S.w.prestige; WKEYS.forEach(k=>{ if (S.w[k]==null) S.w[k]=5; }); }
+if (!S || !S.you || !S.you.acts || !S.city) S = JSON.parse(JSON.stringify(DEF));
+const save = () => { try { localStorage.setItem('happy-v3', JSON.stringify(S)); } catch(e) {} };
+window.claude?.hot?.snapshot?.(() => ({S}));
+
+// ---------- model ----------
+const strain = y => (r01(y.anx)+r01(y.sad)+r01(y.interf))/3;
+function contrib(y, j, incEff, kidVal, cash) {
+  const pa = {married:P.married,together:P.couple,dating:P.couple,separated:P.separated,widowed:P.widowed}[y.partner]||0;
+  const coupled = ['married','together','dating'].includes(y.partner);
+  const working = !y.unemp;
+  const c = {
+    job: y.unemp?P.unemp:0,
+    partner: coupled?pa*(1+(P.bf-1)*r01(y.bf)):pa,
+    cushion: P.fin*((10-8*r01(y.stress))-P.finMean) + (cash==null?0:P.cushion*Math.log(Math.max(cash,1)/Math.max(+y.cash||0,1))),
+    mental: P.mental*strain(y),
+    health: P.health[y.health]||0
+  };
+  const x = {
+    income: incEff ?? P.inc*Math.log(Math.max(+j.pay||0,1000)/P.ref),
+    hours: working && (+j.hours||0) > (+y.want||0) ? ((P.overBand.find(([h])=>(+j.hours||0)>=h)||[0,0])[1]) : 0,
+    tired: working?P.tired*r01(j.tired):0, worry: working?P.worry*r01(j.worry):0, family: working?P.family*r01(j.family):0,
+    cowork: working?P.cowork*r01(j.cowork):0, secure: working?P.secure*r01(j.secure):0, boss: working?P.boss*r01(j.boss):0,
+    wfh: working?P.wfh*r01(j.wfh):0, commute: working?P.commute*2*(+j.commute||0):0,
+    growth: working?P.growth*r01(j.growth):0, promo: working?P.promo*r01(j.promo):0, control: working?P.control*r01(j.control):0,
+    flex: working?P.flex*r01(j.flex):0, safety: working?P.safety*r01(j.safety):0,
+    invest: P.invest*Math.log(1+Math.max(+y.invest||0,0)),
+    buytime: P.buytime*r01(y.buytime), kids: kidVal||0,
+  };
+  for (const k in x) c[k] = x[k]*(+S.w[k])/5;
+  const sum = BASE + Object.values(c).reduce((a,b)=>a+b,0);
+  return {score:Math.min(10,Math.max(0,sum)), c};
+}
+const KID = {none:null,exp:-1,born:0,'1-2':1,'3-4':3,'5-9':5,'10-18':10,adult:19};
+const kidNow = () => KID[S.you.kids]==null?0:kidCurve(KID[S.you.kids]);
+const living = j => S.city.same ? S.city : {name:j.city,rent:j.rent,other:j.other};
+function career(j) {
+  const L = living(j), sv = (+j.take||0) - (+L.rent||0) - (+L.other||0);
+  const r = contrib(S.you, j, null, kidNow(), (+S.you.cash||0) + 12*sv);
+  return {score:r.score, c:r.c, save1:sv};
+}
+
+// ---------- builders ----------
+const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slider = (p,v,q,lo,hi,min=1,max=10,step=1,fmt=x=>x+'/10') => `<div class="q"><div class="qh"><label for="${p}">${q}</label><span class="val" id="v-${p}" data-fmt="${esc(fmt('§'))}">${esc(fmt(v))}</span></div><input type="range" id="${p}" data-p="${p}" min="${min}" max="${max}" step="${step}" value="${esc(v)}"><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`;
+const txt = (p,v,q,ph) => `<div class="q"><label for="${p}" style="font-weight:500">${q}</label><input type="text" id="${p}" data-p="${p}" value="${esc(v)}" placeholder="${esc(ph)}" style="min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;margin-top:6px"></div>`;
+const money = (p,v,q) => `<div class="q"><label for="${p}" style="font-weight:500">${q}</label><input type="number" inputmode="numeric" min="0" step="5000" id="${p}" data-p="${p}" value="${esc(v)}"></div>`;
+const tog = (p,v,q) => `<label class="tog"><input type="checkbox" id="${p}" data-p="${p}" ${v?'checked':''}>${q}</label>`;
+const sel = (p,v,q,o) => `<div class="q"><label for="${p}" style="font-weight:500">${q}</label><select id="${p}" data-p="${p}">${o.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('')}</select></div>`;
+const hrsF = x => x+' hrs', minF = x => x+' min';
+function jobBlock(pre, j) {
+  return `<div class="pair">${money(pre+'.pay',j.pay,'Pay per year ($)')}${pre.startsWith('jobs')?money(pre+'.take',j.take,'Take-home pay per month, after tax ($)'):''}</div>${pre.startsWith('jobs')?`<button type="button" class="est ai" hidden data-est="take" data-i="${pre.split('.')[1]}">Estimate take-home with Claude</button><div class="estout" id="eo-take-${pre.split('.')[1]}"></div>`:''}
+  ${slider(pre+'.hours',j.hours,'Hours per week','30','100',30,100,5,hrsF)}
+  ${JOBQ.map(([k,q,lo,hi])=>slider(pre+'.'+k,j[k],q,lo,hi)).join('')}
+  ${slider(pre+'.commute',j.commute,'Commute, one way','0','90 min',0,90,5,minF)}`;
+}
+function buildYou() {
+  const y = S.you, h = y.hrs;
+  document.getElementById('youForm').innerHTML = `
+  <div class="card"><h2>Your work</h2><p class="note">Opens with an example: a first-year analyst. Change anything.</p>
+    ${tog('you.unemp',y.unemp,'I don’t have a job right now')}
+    ${jobBlock('you',y)}
+    ${slider('you.want',y.want,'Hours you’d like to work','20','80',20,80,5,hrsF)}</div>
+  <div class="card"><h2>Your people</h2>
+    ${sel('you.partner',y.partner,'Relationship',[['single','Single'],['dating','Together, not living together'],['together','Living together'],['married','Married'],['separated','Separated'],['divorced','Divorced'],['widowed','Widowed']])}
+    ${slider('you.bf',y.bf,'How much is your partner your best friend?','Not at all','Completely')}
+    ${slider('you.friends',y.friends,'How close are you with friends and family? (floor check only: no study gives this a number we can use, so it doesn’t change your score)','Not close','Very close')}
+    ${sel('you.kids',y.kids,'Your first child',[['none','No kids'],['exp','Expecting within a year'],['born','Born this year'],['1-2','1–2 years old'],['3-4','3–4 years old'],['5-9','5–9 years old'],['10-18','10–18 years old'],['adult','Grown up']])}</div>
+  <div class="card"><h2>Your money</h2>
+    ${slider('you.stress',y.stress,'How stressed are you about money?','Not at all','Very')}
+    ${money('you.cash',y.cash,'Cash in the bank ($)')}
+    ${money('you.invest',y.invest,'Investments, not counting retirement accounts ($)')}
+    ${slider('you.buytime',y.buytime,'How much do you pay for things that save time? (cleaner, takeout, delivery)','Never','All the time')}</div>
+  <div class="card"><h2>Your mental and physical health</h2>
+    ${sel('you.health',y.health,'Any long-term health condition or disability?',[['none','No'],['mild','Yes, but it doesn’t limit my work'],['moderate','Yes, it limits the work I can do'],['severe','Yes, I can’t work because of it']])}
+    <p class="note">How you’ve been lately. This isn’t a diagnosis, and your answers stay in this browser.</p>
+    ${slider('you.anx',y.anx,'How often do you feel anxious?','Never','Every day')}
+    ${slider('you.sad',y.sad,'How often do you feel down or sad?','Never','Every day')}
+    ${slider('you.interf',y.interf,'How much does it get in the way of your day?','Not at all','A lot')}
+    ${slider('you.wander',y.wander,'How often is your mind somewhere other than what you’re doing?','Never','Always')}
+    <p class="note" style="margin:8px 0 0">If you’re struggling, talk to someone you trust or a professional. In the U.S. and Canada you can call or text 988.</p></div>
+  <div class="card" id="ltCard"></div>
+`;
+}
+const MOREW = ['growth','promo','control','flex','safety','invest'];
+function buildW() {
+  document.getElementById('wCard').innerHTML = `<h2>What matters to you</h2><p class="note">Start here. 0 = doesn’t matter to you, 5 = the average person in the research, 10 = extremely important (counts double). Your job, partner, money worries and health have no slider: everybody needs them.</p>
+    ${WKEYS.filter(k=>!MOREW.includes(k)).map(k=>slider('w.'+k,S.w[k],NAMES[k],'Doesn’t matter','Extremely important',0,10)).join('')}
+    <details class="more"><summary>More job factors</summary>${MOREW.map(k=>slider('w.'+k,S.w[k],NAMES[k],'Doesn’t matter','Extremely important',0,10)).join('')}</details>
+    <button type="button" id="resetW" class="est">Reset to the research average</button>`;
+}
+const TOP5 = ['exercise','social','walk','music','tv'];
+function buildLT() {
+  const y = S.you;
+  document.getElementById('ltCard').innerHTML = `<h2>The little things</h2><p class="note">Tick what you do and set your hours per week, or add your own below. Starting hours for exercise, socializing, meditation or religion, and TV are the U.S. averages (Bureau of Labor Statistics 2025).</p>
+  ${ACTS.filter(([k])=>TOP5.includes(k)||y.acts[k].on).map(([k,l])=>{const a=y.acts[k];return `<div class="q">${tog('you.acts.'+k+'.on',a.on,l)}${a.on?slider('you.acts.'+k+'.h',a.h,'Hours per week','0','30',0,30,0.5,hrsF):''}${a.on&&k==='other'?slider('you.lift',y.lift,'How much does it lift your mood? (your own rating)','A little','As much as a great concert'):''}</div>`}).join('')}
+  ${(()=>{const rest=ACTS.filter(([k])=>!TOP5.includes(k)&&!y.acts[k].on);return rest.length?`<div class="q"><label for="addAct" style="font-weight:700">Add another activity</label><select id="addAct"><option value="">Choose one…</option>${rest.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>`:''})()}`;
+}
+function buildCompare() {
+  const c = S.city;
+  document.getElementById('cityCard').innerHTML = `<h2>Where you’d live</h2><p class="note">Rent and living costs decide how much you save, and savings build your cash cushion each year.</p>
+    ${tog('city.same',c.same,'Both jobs are in the same city')}
+    ${c.same?`<div class="pair">${txt('city.name',c.name,'City','e.g. New York')}${money('city.rent',c.rent,'Rent per month ($)')}${money('city.other',c.other,'Food, transport and everything else per month ($)')}</div><button type="button" class="est ai" hidden data-est="city" data-i="s">Estimate rent and costs with Claude</button><div class="estout" id="eo-city-s"></div>`:'<p class="note">Fill in the city for each job below.</p>'}`;
+  document.getElementById('jobs').innerHTML = S.jobs.map((j,i)=>`<div class="card job ${['','B','C'][i]}"><div class="note">Job #${i+1}${i===2?' · <button type="button" class="est" id="rmJob" style="margin:0 0 0 8px;min-height:36px">Remove</button>':''}</div><input class="name" id="jobs.${i}.name" data-p="jobs.${i}.name" value="${esc(j.name)}" placeholder="${esc(j.hint)}" aria-label="Job #${i+1} name">
+    ${c.same?'':`<div class="pair">${txt('jobs.'+i+'.city',j.city,'City','e.g. Calgary')}${money('jobs.'+i+'.rent',j.rent,'Rent per month ($)')}${money('jobs.'+i+'.other',j.other,'Everything else per month ($)')}</div><button type="button" class="est ai" hidden data-est="city" data-i="${i}">Estimate rent and costs with Claude</button><div class="estout" id="eo-city-${i}"></div>`}
+    ${jobBlock('jobs.'+i,j)}</div>`).join('');
+  document.getElementById('addJob').hidden = S.jobs.length>=3;
+}
+const SRC = [
+  ['Starting point','7.16','Clark et al. 2008, Table 1','German panel, n = 131,105','d','Mean life satisfaction, ages 16–60, calculated from the table’s distribution. Its SD (1.81) converts SD results to points.'],
+  ['Having a job','+1.01','Stutzer and Frey 2006, p. 7','German panel, pooled','c','Employed vs. unemployed. Clark et al. (2008) find people don’t adapt to unemployment; De Neve and Ward (2017, p. 9) find it scars.'],
+  ['Married / in a relationship','+0.30 / +0.20','Stutzer and Frey 2006, p. 7, Table 1','German panel; also same people before and after (+0.31)','c','Compared with single. Their “single with partner” group (0.20) is described as living together; it may include couples who live apart, so both use 0.20.'],
+  ['Partner is your best friend','up to × 2','Grover and Helliwell 2014, Table 7','British panels with controls','d','“Almost twice as much” extra life satisfaction for people whose partner is their best friend. The study is yes/no; the slider lets “partly” fall in between (a choice).'],
+  ['Separated / widowed','−0.38 / −0.25','Clark et al. 2008, Table 3','Fixed effects (same people over time)','c','Separated: men −0.423, women −0.342. Widowed: men −0.257, women −0.245. Averages used. Divorced ≈ 0 (not significant): people adapt.'],
+  ['Money worries','+0.85 to −1.47','Ruberton et al. 2016, Table 2','Bank records + survey, n = 585','d','Financial well-being (2–10: losing sleep over money, able to cover a surprise £500), b = 0.71 per step ÷ SD 4.44 × 1.81 = 0.29 points per step, compared with their average 7.06. Your 1–10 answer is flipped onto 2–10.'],
+  ['Savings (compare tab)','+0.12 per log of cash','Ruberton et al. 2016, pp. 9–10','Bank records + survey','d','Cash works only through money worries, so savings beyond what you have now lower them: +2 on a 5–25 scale from £1 to £1,000 (SD 4.44) × 1.81.'],
+  ['Investments','+0.05 per log of $','Ruberton et al. 2016, Table 2','Bank records + survey','d','Direct effect b = 0.29 per log10 (p < .05) ÷ ln 10 ÷ 4.44 × 1.81. $10,000 ≈ +0.47. Not counting retirement accounts, as in the study. Because it’s a log, the first dollars count most; half their sample had £0 invested, so small amounts are a stretch.'],
+  ['Mental health','up to −0.91','Clark et al. 2017, Table 2 and appendix','Cross-section, 4 countries','d','A diagnosis of depression or anxiety = −0.91 on average (U.S.: −0.21 standardized ÷ SD 0.42 × 1.81). Your three answers set how much of that applies now: none = 0, the worst answers = the full −0.91. It never goes past the study’s number, and someone diagnosed but doing well scores near 0.'],
+  ['Long-term health condition','0 / −0.04 / −0.14 / −0.41','Wooden, Warren and Drago 2007, Tables 4–5','Fixed effects, Australia','c','None / mild (not significant) / moderate / severe; average of men and women in the preferred model.'],
+  ['Pay','0.323 × ln(pay ÷ $87,460)','Stutzer and Frey 2006, Table 1; Census 2025','German panel, pooled; lottery confirms money matters (Lindqvist et al. 2020)','c','Doubling pay = +0.22. Raises fade: 65% of their effect is gone within 4 years (Di Tella et al. 2010, pp. 834–835), which a one-year snapshot can’t show.'],
+  ['Hours over what you want','−0.13 / −0.16 / −0.21','Wooden, Warren and Drago 2007, Tables 4–5','Fixed effects, Australia','c','Working more hours than you want at 35–40, 41–49 or 50+ hours a week (average of men and women, preferred model). Under 35 hours isn’t estimated separately, so it scores 0. Hours alone don’t matter: De Neve and Ward find 0.002 per hour, not significant.'],
+  ['Tired after work','up to −0.38','De Neve and Ward 2017, Table 9','Cross-section, Europe (n = 11,555)','d','−0.210 SD × 1.81'],
+  ['Work taking your social time','up to −0.27','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','−0.150 SD × 1.81. The study asked about partner and family only; adding friends is our choice.'],
+  ['Worrying about work when off','up to −0.19','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','−0.107 SD × 1.81'],
+  ['Supportive coworkers','up to +0.19','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','+0.107 SD × 1.81'],
+  ['Job security','up to +0.19','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','+0.103 SD × 1.81'],
+  ['Variety and learning','up to +0.23','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','High variety (+0.079) + learning new things (+0.047), from the same model so they add, × 1.81'],
+  ['Room to get promoted','up to +0.19','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','+0.107 SD × 1.81'],
+  ['Control over your work','up to +0.24','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','Control over how work is organized (+0.046) + over pace (+0.085) × 1.81'],
+  ['Setting your own hours','up to −0.07','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','−0.040 SD × 1.81. Slightly negative, matching Mas and Pallais: people don’t value flexible hours much.'],
+  ['Physical risk at work','up to −0.28','De Neve and Ward 2017, Table 9','Cross-section, Europe','d','Health or safety risk, −0.155 SD × 1.81'],
+  ['Last-minute schedule','up to −0.07','Mas and Pallais 2016','Field experiment (causal)','d','Applicants give up 20% of pay to avoid it → 0.323 × ln(1 ÷ 0.8)'],
+  ['Work from home','up to +0.03','Mas and Pallais 2016','Field experiment (causal)','d','Worth 8% of pay → 0.323 × ln(1 ÷ 0.92)'],
+  ['Commute','−0.002 per minute a day','Lindqvist et al. 2020, Section 5.3','Lottery (causal), compared with Stutzer and Frey 2008','d','A $100,000 win (0.037 SD × 1.81 = 0.067) ≈ cutting 25–40 minutes a day; the midpoint (32.5) gives 0.002 per daily minute.'],
+  ['Buying back time','up to +0.43','Whillans et al. 2017','Survey, n = 6,271; experiment for mood','d','Buyers vs. non-buyers, d = 0.24 × 1.81. A link, not proof.'],
+  ['First child','+0.08, +0.30, +0.32, then +0.02–0.05','Myrskylä and Margolis 2014, Table 2','Fixed effects, German panel','c','2–3 years before, 1 year before, birth year, then later years (not significant).'],
+  ['1-to-10 answers','straight line','—','—','i','1 = none, 10 = the study’s “often/always” or “very true” group.'],
+  ['Weights','your 0–10 ÷ 5','—','—','i','0 = doesn’t matter to you (× 0), 5 = research average (× 1), 10 = extremely important (× 2). This is what makes it personal; the floor and health have no weight.'],
+  ['Little things (mood, out of 100)','concert +9.29 … social media +0.56; mind wandering −8.79','Bryson and MacKerron 2017, Table 3; Killingsworth and Gilbert 2010','Phone pings, same people over time (n ≈ 21,000; 2,250)','c','Happiness while doing each one × your weekly hours ÷ 104.7 waking hours a week (24 − 9.04 hours of sleep, BLS 2025, Table 1, × 7). Mind wandering vs. the average 46.9%. Separate from life satisfaction.'],
+  ['Starting hours for little things','exercise 2.2, socializing 4.1, religion 1.0, TV 18.2 hrs/week','U.S. Bureau of Labor Statistics 2025, Table 1','American Time Use Survey','d','Average hours a day for everyone 15+ (0.31, 0.59, 0.14, 2.60) × 7.'],
+  ['“Something else”','your rating','—','—','i','No study has a number for your own activity, so you rate it; 10 = as good as the best-rated activity (a concert, +9.29).'],
+  ['Savings math','take-home − rent − costs','Your numbers','—','i','One year of savings (× 12) is added to the cash you have now.'],
+  ['“Estimate with Claude”','—','Web search when you click','—','i','Claude searches for tax rules or city costs and shows its sources. An estimate: check it.']
+];
+document.getElementById('src').innerHTML = SRC.map(([a,b,c,e,t,d])=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${e}</td><td><span class="tag ${t}">${{c:'Confirmed',d:'Converted',i:'Choice'}[t]}</span> ${d}</td></tr>`).join('');
+
+// ---------- rendering ----------
+const f2 = v => (v>=0?'+':'−')+Math.abs(v).toFixed(2);
+const list = a => a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function bars(el, c) {
+  const e = Object.entries(c).filter(([,v])=>Math.abs(v)>=0.005).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  const m = Math.max(0.05,...e.map(([,v])=>Math.abs(v)));
+  el.innerHTML = e.map(([k,v])=>`<div class="bar"><span>${NAMES[k]}</span><div class="track"><div class="fill ${v>=0?'p':'n'}" style="width:${Math.abs(v)/m*50}%"></div></div><b>${f2(v)}</b></div>`).join('');
+}
+function renderYou() {
+  const y = S.you, r = contrib(y, y, null, kidNow());
+  tween(document.getElementById('sc'), r.score);
+  document.getElementById('pillSc').textContent = r.score.toFixed(1);
+  document.getElementById('me').style.left = (r.score*10)+'%';
+  const e = Object.entries(r.c).filter(([,v])=>Math.abs(v)>=0.02);
+  const up = e.filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,2), dn = e.filter(([,v])=>v<0).sort((a,b)=>a[1]-b[1]).slice(0,2);
+  const diff = r.score-BASE;
+  let s = `You’re ${Math.abs(diff)<0.05?'right at':`<b class="${diff>0?'up':'dn'}">${Math.abs(diff).toFixed(1)} points ${diff>0?'above':'below'}</b>`} the average person in the research. `;
+  if (up.length) s += `What’s lifting you most: <b class="up">${list(up.map(([k,v])=>`${PHRASE[k]} (${f2(v)})`))}</b>. `;
+  if (dn.length) s += `What’s bringing you down most: <b class="dn">${list(dn.map(([k,v])=>`${PHRASE[k]} (${f2(v)})`))}</b>.`;
+  document.getElementById('say').innerHTML = s;
+  const fl = [['A job',!y.unemp],['Your people',['married','together','dating'].includes(y.partner)||(+y.friends)>=6],['Cash for a surprise $500 bill',(+y.cash)>=500],['Mental health',strain(y)<0.5]];
+  document.getElementById('floor').innerHTML = `<span class="note" style="flex-basis:100%">The floor everybody needs:</span>`+fl.map(([l,ok])=>`<span class="chip ${ok?'yes':'no'}">${ok?'✓':'✗'} ${l}</span>`).join('');
+  bars(document.getElementById('bars'), r.c);
+  let m = 0; for (const [k,,e] of ACTS) { const a=y.acts[k]; if (a&&a.on) m += (e ?? 9.29*r01(y.lift))*(+a.h||0)/P.wake; }
+  const wd = -8.79*(r01(y.wander)-0.469);
+  document.getElementById('mood').textContent = f2(m+wd);
+  const on = ACTS.filter(([k])=>y.acts[k]?.on);
+  const best = on.map(([k,l,e])=>[l,(e ?? 9.29*r01(y.lift))*(+y.acts[k].h||0)/P.wake]).sort((a,b)=>b[1]-a[1])[0];
+  const top = ACTS.filter(([k,,e])=>e!=null && !y.acts[k]?.on).sort((a,b)=>b[2]-a[2])[0];
+  document.getElementById('moodNote').innerHTML = `That’s about <b class="up">${((m+wd)/65.6*100).toFixed(1)}%</b> happier than the average moment in the UK phone study (65.6 out of 100).`
+    + (best ? ` Your biggest lift is <b class="up">${esc(best[0].toLowerCase())}</b> (${f2(best[1])}).` : '')
+    + (wd<-0.3 ? ` Your mind wandering costs you ${f2(wd)}: being present matters.` : '')
+    + (top ? ` Something to try: two hours a week of ${esc(top[1].toLowerCase())} would add ${f2(top[2]*2/P.wake)}.` : '')
+    + ` <span class="note">Sources: Bryson and MacKerron 2017; Killingsworth and Gilbert 2010.</span>`;
+}
+let RES = [];
+const CLS = ['A','B','C'];
+function renderCompare() {
+  RES = S.jobs.map(career);
+  const nm = i => esc(S.jobs[i].name||'Job #'+(i+1));
+  const money$ = v => (v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+  const order = RES.map((r,i)=>i).sort((a,b)=>RES[b].score-RES[a].score), [w,l] = order, d = RES[w].score-RES[l].score;
+  document.getElementById('res').innerHTML = RES.map((r,i)=>`<div class="k ${CLS[i]} ${i===w&&d>=0.05?'win':''}"><div class="note">${nm(i)}</div><div class="v">${r.score.toFixed(2)}</div><div class="note">out of 10 · saves ${money$(r.save1)} a month</div></div>`).join('');
+  const lo = Math.max(0,Math.floor(Math.min(...RES.map(r=>r.score))-1)), hi = Math.min(10,Math.ceil(Math.max(...RES.map(r=>r.score))+1)), X = v => ((v-lo)/(hi-lo)*100);
+  document.getElementById('h2h').innerHTML = `<div class="rail"></div>${[lo,(lo+hi)/2,hi].map(t=>`<span class="tick" style="left:${X(t)}%">${t}</span>`).join('')}`
+    + RES.map((r,i)=>`<span class="pin ${CLS[i]} ${i===1?'low':''}" style="left:${X(r.score)}%">${i===1?'<i></i>':''}<b>${nm(i)} · ${r.score.toFixed(2)}</b>${i===1?'':'<i></i>'}</span>`).join('');
+  document.getElementById('pillD').textContent = d<0.05?'About even':`${S.jobs[w].name||'Job #'+(w+1)} +${d.toFixed(2)}`;
+  const dc = {}; for (const k of new Set([...Object.keys(RES[w].c),...Object.keys(RES[l].c)])) dc[k]=(RES[w].c[k]||0)-(RES[l].c[k]||0);
+  const e = Object.entries(dc).filter(([,v])=>Math.abs(v)>=0.02);
+  const wR = e.filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,3), lR = e.filter(([,v])=>v<0).sort((a,b)=>a[1]-b[1]).slice(0,3).map(([k,v])=>[k,-v]);
+  let s = d<0.05 ? `${nm(w)} and ${nm(l)} come out about even. ` : `<b class="up">${nm(w)}</b> comes out ahead of ${nm(l)} by ${d.toFixed(2)} points. `;
+  if (wR.length) s += `${nm(w)} wins on ${list(wR.map(([k,v])=>`${CMP[k]||PHRASE[k]} (${f2(v)})`))}. `;
+  if (lR.length) s += `${nm(l)} has ${list(lR.map(([k,v])=>`${CMP[k]||PHRASE[k]} (${f2(v)})`))}.`;
+  if (order.length>2) s += ` ${nm(order[2])} comes third (${RES[order[2]].score.toFixed(2)}).`;
+  document.getElementById('cmpSay').innerHTML = s;
+  document.getElementById('dnote').textContent = `Points out of 10: green favours ${S.jobs[w].name||'Job #'+(w+1)}, red favours ${S.jobs[l].name||'Job #'+(l+1)}.`;
+  bars(document.getElementById('dbars'), dc);
+}
+const fillAll = () => document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'));
+let shown = null;
+const tween = (el, to) => { const from = shown ?? to; shown = to; const t0 = performance.now(), d = matchMedia('(prefers-reduced-motion:reduce)').matches?0:450;
+  const step = t => { const k = d?Math.min(1,(t-t0)/d):1, v = from+(to-from)*(1-(1-k)**3); el.innerHTML = `${v.toFixed(1)}<small> / 10</small>`; if (k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+const renderAll = () => { renderYou(); renderCompare(); fillAll(); };
+
+// ---------- events ----------
+function setPath(p,v){ const k=p.split('.'); let o=S; for(let i=0;i<k.length-1;i++) o=o[k[i]]; o[k[k.length-1]]=v; }
+document.addEventListener('change', e => { if (e.target.id==='addAct' && e.target.value) { S.you.acts[e.target.value].on = true; save(); buildLT(); renderAll(); } });
+document.addEventListener('input', e => {
+  const el = e.target, p = el.dataset?.p; if (!p) return;
+  let v = el.type==='checkbox'?el.checked:el.value;
+  if (el.type==='range'||el.type==='number'||p==='set.beta') v = v===''?'':+v;
+  setPath(p,v);
+  const b = document.getElementById('v-'+p); if (b) b.textContent = b.dataset.fmt.replace('§',v);
+  if (/\.on$/.test(p)) { buildLT(); const f=document.getElementById(p); if (f) f.focus(); }
+  if (p==='city.same') { buildCompare(); showAI(); }
+  if (el.type==='range') el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+  save(); renderAll();
+});
+document.addEventListener('click', e => {
+  if (e.target.id==='addJob' && S.jobs.length<3) { S.jobs.push(JSON.parse(JSON.stringify(JOB3))); save(); buildCompare(); showAI(); renderAll(); return; }
+  if (e.target.id==='rmJob') { S.jobs.splice(2,1); save(); buildCompare(); showAI(); renderAll(); return; }
+  if (e.target.id==='resetW') { S.w = JSON.parse(JSON.stringify(DEF.w)); save(); buildW(); renderAll(); }
+});
+let SAMPLE = null;
+async function initAI() {
+  try { const sm = await window.claude?.use?.('sample'); if (!sm) return; const lim = await sm.limits?.(); if (lim && lim.webSearch===false) return; SAMPLE = sm; showAI(); } catch(e) {}
+}
+const showAI = () => { if (SAMPLE) document.querySelectorAll('.ai').forEach(b=>b.hidden=false); };
+const setOut = (id, parts) => { const el=document.getElementById(id); if (!el) return; el.textContent=''; for (const x of parts) { if (typeof x==='string') el.append(x); else if (/^https?:\/\//.test(x.url||'')) { const a=document.createElement('a'); a.href=x.url; a.textContent=x.title||x.url; a.target='_blank'; a.rel='noopener'; el.append(a); } } };
+async function estimate(kind, i) {
+  if (!SAMPLE) return;
+  const id = `eo-${kind}-${i}`, j = i==='s'?null:S.jobs[+i];
+  const city = kind==='city' ? (i==='s'?S.city.name:j.city) : (S.city.same?S.city.name:j.city);
+  if (!city) { setOut(id,['Type the city first.']); return; }
+  setOut(id,['Searching…']);
+  const prompt = kind==='take'
+    ? `Estimate monthly take-home pay after income taxes and standard payroll deductions for a single filer with no dependants earning a gross salary of ${Math.round(+j.pay)} per year (local currency) in ${city}. Include national, state/provincial and city income taxes and social insurance. Use current-year tax rules. Reply only with JSON: {"monthly":number,"currency":"USD or CAD etc","assumptions":"one short sentence","sources":[{"title":string,"url":string}]}`
+    : `Estimate typical monthly costs for one young professional living alone in ${city}: average rent for a one-bedroom apartment, and all other costs (food, transport, utilities, phone, going out). Reply only with JSON: {"rent":number,"other":number,"currency":"USD or CAD etc","assumptions":"one short sentence","sources":[{"title":string,"url":string}]}`;
+  try {
+    const r = await SAMPLE.json(prompt, {webSearch:true, modelTier:'default'});
+    const src = Array.isArray(r?.sources)?r.sources.slice(0,3):[];
+    if (kind==='take' && isFinite(+r?.monthly)) { j.take = Math.round(+r.monthly); }
+    else if (kind==='city' && isFinite(+r?.rent) && isFinite(+r?.other)) { const t = i==='s'?S.city:j; t.rent=Math.round(+r.rent); t.other=Math.round(+r.other); }
+    else { setOut(id,['Couldn’t get an estimate. Enter it yourself.']); return; }
+    save(); buildCompare(); showAI(); renderAll();
+    const parts = [`Claude’s estimate (${String(r.currency||'').slice(0,4)}): ${String(r.assumptions||'').slice(0,200)} Check it before you rely on it. Sources: `];
+    src.forEach((x,k)=>{ parts.push({url:String(x.url||''),title:String(x.title||x.url||'')}); if (k<src.length-1) parts.push(', '); });
+    if (!src.length) parts.push('none given.');
+    setOut(id, parts);
+  } catch(e) { setOut(id,[e?.code==='rate_limited'?'Too many requests. Try again in a minute.':'Couldn’t get an estimate. Enter it yourself.']); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-est]'); if (b) estimate(b.dataset.est, b.dataset.i); });
+function route() {
+  const v = ['you','compare','how'].includes(location.hash.slice(1))?location.hash.slice(1):'you';
+  for (const id of ['you','compare','how']) document.getElementById('v-'+id).classList.toggle('on', id===v);
+  document.querySelectorAll('#nav a').forEach(a=>{ if (a.getAttribute('href')==='#'+v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('hashchange', route);
+document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click', e => { e.preventDefault(); document.getElementById(p.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth',block:'start'}); }));
+buildW(); buildYou(); buildLT(); buildCompare(); route(); renderAll(); initAI();
+}
+</script>
+</body>
+</html>

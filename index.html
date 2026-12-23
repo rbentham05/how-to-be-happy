@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Be Happy — an economic model of life satisfaction</title>
+<meta name="description" content="An interactive model of life satisfaction built from peer-reviewed economics and psychology research. Set what matters to you, test what-if scenarios, and compare careers. By Rhys Bentham, Yale University.">
+<meta property="og:title" content="How to Be Happy — an economic model of life satisfaction">
+<meta property="og:description" content="Set what matters to you and see how work, money, relationships and health shape your modelled life satisfaction. Built from peer-reviewed research.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b2a4a'/%3E%3Cpath d='M8 21c2.5 3 13.5 3 16 0' stroke='%23e9c46a' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='11.5' cy='12.5' r='2' fill='%23fff'/%3E%3Ccircle cx='20.5' cy='12.5' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="How to Be Happy, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 20.5c2.5 3.2 13.5 3.2 16 0"/><circle cx="11.5" cy="12.5" r="2"/><circle cx="20.5" cy="12.5" r="2"/></svg>
+      <span>How to Be Happy</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/model" data-v="model">Your model</a>
+      <a href="#/whatif" data-v="whatif">What if?</a>
+      <a href="#/careers" data-v="careers">Careers</a>
+      <a href="#/lifetime" data-v="lifetime">Lifetime</a>
+      <a href="#/method" data-v="method">Method</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HOME ============ -->
+<section class="view" id="v-home" aria-labelledby="h-home">
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">An economic model of life satisfaction</p>
+      <h1 id="h-home">What actually makes a life <em>satisfying?</em></h1>
+      <p class="lede">Economists have measured how work, money, relationships and health move people’s life satisfaction. This model puts those findings together and lets you weight them by what matters to <em>you</em>.</p>
+      <div class="cta">
+        <a class="btn primary" href="#/model">Build your model <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#/whatif">Try a what-if</a>
+      </div>
+      <dl class="facts">
+        <div><dt data-count="131105">131,105</dt><dd>survey answers set the 7.16 starting point</dd></div>
+        <div><dt data-count="1321279" data-short="1.3M">1.3M</dt><dd>moment-by-moment happiness reports</dd></div>
+        <div><dt data-count="3362">3,362</dt><dd>lottery players followed for up to 22 years</dd></div>
+      </dl>
+    </div>
+    <figure class="hero-fig">
+      <div class="fig-head"><span>How satisfied are people with their lives?</span><span class="m">0–10 scale · German Socio-Economic Panel</span></div>
+      <div id="heroHist" class="hist-host"></div>
+      <figcaption>Answers of 131,105 adults aged 16–60. Source: Clark et al. (2008), Table 1. Hover a bar for its share.</figcaption>
+    </figure>
+  </div>
+
+  <div class="band">
+    <div class="wrap three">
+      <a class="tile" href="#/model">
+        <span class="num">01</span><h3>Your utility function</h3>
+        <p>Answer a few questions about your work, money, people and health, then weight each part by how much it matters to you. Your score updates as you go.</p>
+      </a>
+      <a class="tile" href="#/whatif">
+        <span class="num">02</span><h3>What if?</h3>
+        <p>Earn less but work fewer hours. Drop the commute. Spend more time with your partner. See what the research says each change is worth.</p>
+      </a>
+      <a class="tile" href="#/careers">
+        <span class="num">03</span><h3>Careers, side by side</h3>
+        <p>Compare banking, trading, consulting, tech, a start-up or your own options, and see which assumptions drive the difference for you.</p>
+      </a>
+    </div>
+  </div>
+
+  <div class="wrap findings">
+    <h2>Five findings the model is built on</h2>
+    <ol class="flist">
+      <li><b>Money matters, with diminishing returns.</b> Each doubling of income adds about the same amount: roughly 0.22 points on a 0–10 scale. <span class="m">Stutzer and Frey 2006; Stevenson and Wolfers 2013</span></li>
+      <li><b>Unemployment is one of the largest losses</b>, about one full point, and people don’t get used to it. <span class="m">Stutzer and Frey 2006; De Neve and Ward 2017</span></li>
+      <li><b>Hours alone don’t matter; working more than you want does.</b> <span class="m">Wooden, Warren and Drago 2009</span></li>
+      <li><b>Cash in the bank predicts satisfaction better than income</b>, through fewer money worries. <span class="m">Ruberton et al. 2016</span></li>
+      <li><b>Diagnosed mental illness explains more of the difference between people than income does.</b> <span class="m">Clark et al. 2017</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ MODEL ============ -->
+<section class="view" id="v-model" aria-labelledby="h-model" hidden>
+  <div class="wrap">
+    <header class="vhead">
+      <p class="eyebrow">Step by step</p>
+      <h2 id="h-model">Your utility function</h2>
+      <p class="sub">Every answer moves your score using a published estimate. Nothing you enter leaves this device.</p>
+    </header>
+    <div class="model-grid">
+      <div class="builder">
+        <ol class="steps" id="steps" role="tablist" aria-label="Questions"></ol>
+        <div id="stepPanel" class="panel" role="tabpanel"></div>
+        <div class="stepnav"><button class="btn ghost" id="prevStep" type="button">← Back</button><button class="btn primary" id="nextStep" type="button">Next →</button></div>
+      </div>
+      <aside class="scorecard" id="scoreCard" aria-live="polite" aria-label="Your score">
+        <p class="eyebrow light">Modelled life satisfaction</p>
+        <div class="big"><span id="score" data-v="7.16">7.2</span><span class="of">/10</span></div>
+        <p class="delta" id="scoreDelta"></p>
+        <div id="scoreHist" class="hist-host small"></div>
+        <p class="pct" id="scorePct"></p>
+        <ul class="floor" id="floor" aria-label="The floor everybody needs"></ul>
+        <p class="say" id="scoreSay"></p>
+      </aside>
+    </div>
+
+    <section class="results" aria-labelledby="h-res">
+      <div class="rhead"><h3 id="h-res">Where your score comes from</h3><button class="btn small ghost" id="shareBtn" type="button">Copy a shareable summary</button></div>
+      <p class="sub">From the average person’s 7.16, each bar adds or subtracts what the research estimates for your answers, scaled by your weights.</p>
+      <div id="waterfall" class="chart-host"></div>
+      <details class="tableview"><summary>Show as a table</summary><div id="wfTable"></div></details>
+    </section>
+
+    <div class="two">
+      <section class="results" aria-labelledby="h-lev">
+        <h3 id="h-lev">Your biggest levers</h3>
+        <p class="sub">A realistic change to each answer, ranked by how much it would raise your score, and the pay raise that would do the same.</p>
+        <div id="levers" class="chart-host"></div>
+        <p class="note">The pay equivalent uses the log-income estimate (0.323 per log point) and your weight on pay. A lever “worth” a large raise is a reminder that money is a slow way to buy the same gain.</p>
+      </section>
+      <section class="results" aria-labelledby="h-ins">
+        <h3 id="h-ins">What stands out</h3>
+        <div id="insights" class="insights"></div>
+        <h3 class="mt" id="h-mood">Your free time <span class="tag">separate measure</span></h3>
+        <p class="sub">How much your hours outside work lift your mood, in points out of 100 for a typical waking hour (Bryson and MacKerron 2017). It isn’t added to life satisfaction.</p>
+        <div id="moodBox"></div>
+      </section>
+    </div>
+  </div>
+  <a class="pill" href="#scoreCard" id="pill"><span>Your score</span><b id="pillScore">–</b></a>
+</section>
+
+<!-- ============ WHAT IF ============ -->
+<section class="view" id="v-whatif" aria-labelledby="h-wi" hidden>
+  <div class="wrap">
+    <header class="vhead">
+      <p class="eyebrow">Scenario simulator</p>
+      <h2 id="h-wi">What if…?</h2>
+      <p class="sub">Start from your answers, change one thing or several, and see what the research says it would do. Tap a scenario or move the dials.</p>
+    </header>
+    <div class="chips" id="wiPresets" role="group" aria-label="Scenarios"></div>
+    <div class="wi-grid">
+      <div class="panel" id="wiControls"></div>
+      <aside class="wi-out" id="wiOut" aria-live="polite">
+        <div class="compare">
+          <div><p class="eyebrow">Now</p><div class="mid" id="wiNow">–</div></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div><p class="eyebrow">What if</p><div class="mid strong" id="wiThen">–</div></div>
+        </div>
+        <p class="wi-delta" id="wiDelta"></p>
+        <div id="wiBars" class="chart-host"></div>
+        <div id="wiNotes" class="notes"></div>
+        <button class="btn small ghost" id="wiReset" type="button">Reset to my answers</button>
+      </aside>
+    </div>
+  </div>
+  <a class="pill" href="#wiOut" id="wiPill"><span>What if</span><b id="wiPillScore">–</b></a>
+</section>
+
+<!-- ============ CAREERS ============ -->
+<section class="view" id="v-careers" aria-labelledby="h-car" hidden>
+  <div class="wrap">
+    <header class="vhead">
+      <p class="eyebrow">Side by side</p>
+      <h2 id="h-car">Compare careers</h2>
+      <p class="sub">Each career is scored with your life (partner, health, money worries) and your weights. The starting values are illustrative guesses, not data: change them to match real offers.</p>
+    </header>
+    <div class="car-bar"><div class="chips" id="carAdd" role="group" aria-label="Add a career"></div></div>
+    <div class="car-res" id="carRes"></div>
+    <div class="two">
+      <section class="results"><h3>What drives the difference</h3><p class="sub" id="carDiffSub"></p><div id="carDiff" class="chart-host"></div></section>
+      <section class="results"><h3>Would different priorities change the answer?</h3><p class="sub">The weight at which the order of the top two would flip. This is the point of the model: the “better” career depends on your utility function.</p><div id="carFlip" class="flips"></div></section>
+    </div>
+    <section class="results"><h3>Every contribution</h3><p class="sub">Points each factor adds or removes in each career.</p><div id="carTable" class="tablewrap"></div></section>
+    <h3 class="mt">Edit the careers</h3>
+    <div class="car-cards" id="carCards"></div>
+    <label class="tog mt"><input type="checkbox" id="sameCity"> Same living costs for every career</label>
+  </div>
+</section>
+
+<!-- ============ LIFETIME ============ -->
+<section class="view" id="v-lifetime" aria-labelledby="h-life" hidden>
+  <div class="wrap">
+    <header class="vhead">
+      <p class="eyebrow">Discounting the future</p>
+      <h2 id="h-life">Your lifetime, not just this year</h2>
+      <p class="sub">A career is a path. Lay out two paths year by year and add them up, giving later years less weight:</p>
+      <p class="eq">Lifetime = Σ<sub>t</sub> β<sup>t</sup> U<sub>t</sub> ÷ Σ<sub>t</sub> β<sup>t</sup></p>
+    </header>
+    <div class="life-ctrl panel" id="lifeCtrl"></div>
+    <div class="life-res" id="lifeRes"></div>
+    <section class="results"><h3>Year by year</h3><div id="lifeChart" class="chart-host"></div><div id="lifeStrip" class="chart-host"></div><p class="note" id="lifeNote"></p></section>
+    <div class="two" id="pathEditors"></div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="view" id="v-method" aria-labelledby="h-meth" hidden>
+  <div class="wrap method">
+    <header class="vhead">
+      <p class="eyebrow">For your professor, and anyone checking</p>
+      <h2 id="h-meth">Method</h2>
+      <p class="sub">Everything needed to reproduce the model: the equations, every parameter with its source and page, how each one was converted, and what the model cannot tell you.</p>
+    </header>
+    <nav class="toc" aria-label="On this page">
+      <a href="#m-eq">Equations</a><a href="#m-params">Parameters</a><a href="#m-conv">Converting to points</a><a href="#m-assume">Assumptions</a><a href="#m-limits">Limitations</a><a href="#m-repro">Reproduce</a><a href="#m-refs">References</a><a href="#m-about">About</a>
+    </nav>
+
+    <section id="m-eq">
+      <h3>Equations</h3>
+      <div class="eqbox">
+        <p><i>U</i><sub>t</sub> = 7.16 + Floor<sub>t</sub> + Σ<sub>i</sub> <i>w</i><sub>i</sub> · <i>x</i><sub>i,t</sub></p>
+        <p>Floor<sub>t</sub> = job + partner + money worries + mental health + physical health</p>
+        <p>Lifetime = Σ<sub>t</sub> β<sup>t</sup> <i>U</i><sub>t</sub> ÷ Σ<sub>t</sub> β<sup>t</sup></p>
+      </div>
+      <ul class="defs">
+        <li><b><i>U</i><sub>t</sub></b>: modelled life satisfaction in year <i>t</i>, 0–10 (clamped to that range).</li>
+        <li><b>7.16</b>: average life satisfaction in the German Socio-Economic Panel (SOEP), calculated from the distribution in Clark et al. (2008), Table 1.</li>
+        <li><b>Floor</b>: the effects every person carries regardless of their weights: having a job (+1.01 vs. unemployed), a partner (+0.20 to +0.60), money worries, mental health, and a long-term health condition.</li>
+        <li><b><i>x</i><sub>i,t</sub></b>: the research estimate for factor <i>i</i> given your answer, in points on the 0–10 scale.</li>
+        <li><b><i>w</i><sub>i</sub></b>: your weight, your 0–10 rating ÷ 5. A 5 is the average person in the research (×1); 0 removes the factor; 10 counts it double.</li>
+        <li><b>β</b>: the discount factor. 0.97 is the value used in class; Benjamin et al. (2014, p. 16) infer 0.91 from real choices.</li>
+      </ul>
+    </section>
+
+    <section id="m-params">
+      <h3>Parameters</h3>
+      <p class="legend"><span class="tag e">Estimated</span> used as printed in the study · <span class="tag c">Converted</span> the study’s number put into points · <span class="tag a">Assumption</span> a modelling choice · <span class="tag p">Preference</span> set by you</p>
+      <div class="tablewrap"><table class="ptable" id="paramTable"><thead><tr><th scope="col">Factor</th><th scope="col">In the model</th><th scope="col">Type</th><th scope="col">Source</th><th scope="col">Where</th><th scope="col">Design</th><th scope="col">How it was derived</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="m-conv">
+      <h3>Converting everything to points</h3>
+      <p>The studies use different scales. To add them, every effect is expressed in points on the SOEP’s 0–10 life-satisfaction scale:</p>
+      <ul class="defs">
+        <li><b>Effects in standard deviations</b> (De Neve and Ward; Whillans et al.; Lindqvist et al.) are multiplied by 1.81, the SOEP standard deviation (calculated from Clark et al. 2008, Table 1).</li>
+        <li><b>Standardized coefficients for yes/no conditions</b> (Clark et al. 2017) are divided by the condition’s SD, then multiplied by 1.81: −0.21 ÷ 0.42 × 1.81 = −0.91 for diagnosed depression or anxiety in the U.S. data.</li>
+        <li><b>Willingness to pay</b> (Mas and Pallais) is turned into points through the log-income estimate: giving up 20% of pay to avoid last-minute schedules ⇒ 0.323 × ln(1 ÷ 0.8) = 0.072.</li>
+        <li><b>Effects on other scales</b> (Ruberton et al.) are divided by that scale’s SD (4.44), then multiplied by 1.81.</li>
+        <li><b>Effects already on a 0–10 life-satisfaction scale</b> (Stutzer and Frey; Clark et al. 2008; Wooden et al.; Myrskylä and Margolis) are used as printed.</li>
+      </ul>
+      <p>As a check, Clark et al.’s (2017) U.S. income estimate converts to 0.16 ÷ 0.82 × 1.81 = 0.35 per log point, close to Stutzer and Frey’s 0.32.</p>
+    </section>
+
+    <section id="m-assume">
+      <h3>Assumptions you should know about</h3>
+      <ul class="defs">
+        <li><b>Effects add up.</b> Estimates from different studies are summed. Where two measure overlapping things, the model can double-count part of an effect: working more hours than you want overlaps with being tired after work and losing time with people; pay overlaps with money worries (Lindqvist et al. find 73% of the lottery effect works through financial satisfaction). Turning a weight down is one way to correct for this.</li>
+        <li><b>Answers map linearly.</b> 1 means none of the trait; 10 means the study’s top group (“always”, “very true”).</li>
+        <li><b>One population stands in for everyone.</b> Most estimates come from Germany, Britain, Australia, Europe or the U.S. and describe averages, not any one person.</li>
+        <li><b>Career presets are illustrative.</b> The banking, trading, consulting, tech and start-up inputs are starting guesses chosen for the example, not survey data.</li>
+        <li><b>The lifetime tab holds life constant within a stage</b> and only changes the career. Income adaptation (Di Tella et al. 2010) is optional and off by default.</li>
+        <li><b>Prestige is not scored.</b> Benjamin et al. (2014) find prestige drives choices but not expected happiness, so it has no effect here.</li>
+      </ul>
+    </section>
+
+    <section id="m-limits">
+      <h3>Limitations</h3>
+      <ul class="defs">
+        <li><b>Correlation, mostly.</b> Only the lottery (Lindqvist et al.) and field-experiment (Mas and Pallais) estimates are causal. Panel studies that follow the same people (Stutzer and Frey; Clark et al. 2008; Wooden et al.; Myrskylä and Margolis) rule out fixed personality differences but not everything. Cross-sections (De Neve and Ward; Clark et al. 2017) show what goes together with happiness.</li>
+        <li><b>Different measures.</b> Life satisfaction (an evaluation of your life) and momentary happiness (how you feel) are different things; the free-time score uses the second and is kept separate.</li>
+        <li><b>Not a prediction.</b> The score is an illustrative, research-informed estimate of how these factors relate to life satisfaction on average. It is not a psychological assessment, a diagnosis, or a forecast of your happiness.</li>
+      </ul>
+    </section>
+
+    <section id="m-repro">
+      <h3>Reproduce it</h3>
+      <p>The full source is public, and the model is one file of plain JavaScript (<code>js/model.js</code>) with no dependencies. The test suite recomputes every constant from the numbers printed in the studies, checks the examples, and confirms the site reproduces the original model exactly.</p>
+      <p><a class="btn small ghost" href="https://github.com/rbentham05/how-to-be-happy">View the source on GitHub</a></p>
+      <p class="m">Worked example (the default profile): a first-year analyst working 70 hours who wants 50, tired most days, dating, average weights, scores 7.1. The biggest drags are being tired after work (−0.30) and working more hours than wanted (−0.21).</p>
+    </section>
+
+    <section id="m-refs">
+      <h3>References</h3>
+      <ol class="refs" id="refList"></ol>
+    </section>
+
+    <section id="m-about">
+      <h3>About</h3>
+      <p>Built by <b>Rhys Bentham</b>, Economics, Yale University.</p>
+      <p><b>Privacy.</b> Every calculation runs in your browser. Nothing you enter is sent anywhere. Your answers are saved only in this browser so you can come back to them; <button class="linkbtn" id="clearData" type="button">clear my answers</button>.</p>
+      <p><b>If you’re struggling,</b> talk to someone you trust or a professional. In the U.S. and Canada you can call or text 988.</p>
+    </section>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><b>How to Be Happy</b> · Rhys Bentham · Yale University</p>
+    <p class="m">An illustrative, research-informed estimate, not a psychological assessment or a prediction. Calculations run in your browser; nothing is collected. <a href="#/method">Method and sources</a> · <a href="https://github.com/rbentham05/how-to-be-happy">Source code</a></p>
+  </div>
+</footer>
+
+<noscript><p class="noscript">This site needs JavaScript to calculate scores. The method and sources are in the source code on GitHub.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

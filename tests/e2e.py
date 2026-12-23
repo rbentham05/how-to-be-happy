@@ -31,7 +31,7 @@ with sync_playwright() as p:
 
     # default example
     pg.wait_for_timeout(900)
-    s = pg.text_content('#bloom .bnum'); checks += 1
+    pg.wait_for_timeout(800); s = pg.inner_text('#scoreNum'); checks += 1
     if s != '7.1': fails.append(f'default score shows {s}, expected 7.1')
     checks += 1
     if abs(float(pg.evaluate("document.getElementById('scoreCard').dataset.v")) - 7.0588) > 0.01: fails.append('default score not 7.06')

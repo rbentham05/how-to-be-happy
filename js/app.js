@@ -1,13 +1,13 @@
 import * as M from './model.js';
 import * as T from './money.js';
 import { REFS, PARAMS, NAMES, WLABEL, JOBQ, CAREER_PRESETS, DEFAULT_YOU, ACTS, TOP_ACTS, PARTNER_OPTS, KID_OPTS, HEALTH_OPTS, MONEY_SOURCES } from './data.js';
-import { histogram, waterfall, hbars, lines, weightStrip, tween, fmt, bloom, showTip, hideTip, DOMAINS } from './charts.js';
+import { histogram, waterfall, hbars, lines, weightStrip, tween, fmt, bloom, showTip, hideTip, DOMAINS, faceSVG } from './charts.js';
 
 // ---------------- state ----------------
 const KEY = 'how-to-be-happy-v1';
 const clone = o => JSON.parse(JSON.stringify(o));
 const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
-const HEX = ['#2a6fdb', '#ee6b2d', '#0ea585', '#d99a00'];
+const HEX = ['#8b7fe0', '#1f9e89', '#d99a00', '#2f6fd0'];
 const COUPLED = ['married', 'together', 'dating'];
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -120,7 +120,8 @@ function render() {
 let homeDone = false;
 function renderHome() {
   const r = yScore(defaults().you, defaults().w);
-  bloom($('#heroBloom'), r.c, { names: NAMES, score: r.score, label: 'example profile' });
+  bloom($('#heroBloom'), r.c, { names: NAMES, score: r.score });
+  $('#heroScore').textContent = r.score.toFixed(1);
   if (homeDone) return; homeDone = true;
   histogram($('#heroHist'), M.SOEP_DIST, { animate: true, height: 220 });
 }
@@ -216,11 +217,13 @@ function levers(y, w) {
   if (M.strain(y) > 0) tryL('Anxiety and low mood easing a little', { anx: Math.max(1, +y.anx - 2), sad: Math.max(1, +y.sad - 2), interf: Math.max(1, +y.interf - 2) });
   return out.sort((a, b) => b.d - a.d);
 }
+const art = n => (/^(8|11|18)(\d\d)?$/.test(String(n)) || /^8/.test(String(n)) ? 'an' : 'a');
 const payEquiv = (d, w = S.w) => {
   const wi = (+w.income) / 5;
   if (wi <= 0) return 'no raise could match it with pay weighted at 0';
   const x = Math.exp(d / (M.P.inc * wi)) - 1;
-  return x > 10 ? 'more than a 1,000% raise' : `like a ${Math.round(x * 100)}% raise`;
+  const pc = Math.round(x * 100);
+  return x > 10 ? 'more than a 1,000% raise' : `like ${art(pc)} ${pc}% raise`;
 };
 const cutEquiv = (d, w = S.w) => { // a loss of d points expressed as a pay cut
   const wi = (+w.income) / 5; if (wi <= 0) return null;
@@ -232,9 +235,9 @@ function tradeoffs(y, r) {
   if (y.unemp) { out.push(`Not working costs about <b>${fmt(r.c.job)}</b> in the research, and it’s one of the few effects people don’t adapt to.`); return out; }
   if (+y.hours > +y.want && r.c.hours < 0) {
     const pe = cutEquiv(r.c.hours);
-    out.push(`You’re working <b>${y.hours} hours</b> when you’d like ${y.want}. That costs about ${fmt(r.c.hours)}${pe != null ? `, about as much as a ${pe}% pay cut` : ''}.`);
+    out.push(`You’re working <b>${y.hours} hours</b> when you’d like ${y.want}. That costs about ${fmt(r.c.hours)}${pe != null ? `, about as much as ${art(pe)} ${pe}% pay cut` : ''}.`);
   }
-  if (+y.commute > 0 && r.c.commute < -0.005) { const pe = cutEquiv(r.c.commute); out.push(`Your ${y.commute}-minute commute each way costs about ${fmt(r.c.commute)}${pe != null ? ` (like a ${pe}% pay cut)` : ''}.`); }
+  if (+y.commute > 0 && r.c.commute < -0.005) { const pe = cutEquiv(r.c.commute); out.push(`Your ${y.commute}-minute commute each way costs about ${fmt(r.c.commute)}${pe != null ? ` (like ${art(pe)} ${pe}% pay cut)` : ''}.`); }
   if (r.c.tired + r.c.family + r.c.worry < -0.1) out.push(`Being tired, worrying about work and losing time with people add up to <b>${fmt(r.c.tired + r.c.family + r.c.worry)}</b>. These usually come with the hours, so they move together.`);
   if (r.c.cushion < -0.05) out.push(`Money stress costs about <b>${fmt(r.c.cushion)}</b>. In the research, a cushion of savings does more for this than a higher salary.`);
   if (r.c.income > 0.05 && (r.c.tired + r.c.hours) < -0.15) out.push(`Your pay adds ${fmt(r.c.income)}, while the hours and tiredness that come with the job take ${fmt(r.c.tired + r.c.hours)}.`);
@@ -244,6 +247,7 @@ function tradeoffs(y, r) {
 function renderModelOutputs() {
   const y = S.you, r = yScore();
   bloom($('#bloom'), r.c, { names: NAMES, score: r.score });
+  tween($('#scoreNum'), r.score);
   $('#scoreCard').dataset.v = r.score;
   $('#pillScore').textContent = r.score.toFixed(1);
   const diff = r.score - M.BASE;
@@ -258,14 +262,14 @@ function renderModelOutputs() {
   const mx = Math.max(0.05, ...up.map(([, v]) => v), ...lv.slice(0, 3).map(l => l.d));
   const mini = (label, v, cls, sub = '') => `<li><div class="mrow"><span>${esc(label)}</span><b>${fmt(v)}</b></div><div class="mbar ${cls}"><i style="width:${Math.min(100, Math.abs(v) / mx * 100)}%"></i></div>${sub ? `<p class="m">${sub}</p>` : ''}</li>`;
   $('#stLift').innerHTML = up.length ? `<ul class="minis">${up.map(([k, v]) => mini(NAMES[k], v, 'pos', domainOf(k))).join('')}</ul>` : '<p class="m">Nothing is lifting your score above the average yet. That often changes once you fill in your work and people.</p>';
-  $('#stGrow').innerHTML = lv.length ? `<ul class="minis">${lv.slice(0, 3).map(l => mini(l.label, l.d, 'pos', payEquiv(l.d))).join('')}</ul>` : '<p class="m">Nothing within reach would raise your score by much. Your answers are already near the top of each scale.</p>';
+  $('#stGrow').innerHTML = lv.length ? `<ul class="minis">${lv.slice(0, 3).map(l => mini(l.label, l.d, 'grow', payEquiv(l.d))).join('')}</ul>` : `<p class="m empty">${faceSVG(10, 'tiny')} Nothing within reach would raise your score by much. Your answers are already near the top of each scale.</p>`;
   const tr = tradeoffs(y, r);
-  $('#stTrade').innerHTML = tr.length ? tr.map(t => `<p>${t}</p>`).join('') : '<p class="m">No big trade-offs show up in your answers.</p>';
+  $('#stTrade').innerHTML = tr.length ? tr.map(t => `<p>${t}</p>`).join('') : `<p class="m empty">${faceSVG(9, 'tiny')} No big trade-offs show up in your answers.</p>`;
   const avgW = Object.fromEntries(M.WKEYS.map(k => [k, 5])), ra = yScore(y, avgW);
   const pd = M.WKEYS.map(k => [k, (r.c[k] || 0) - (ra.c[k] || 0)]).filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
   $('#stPrio').innerHTML = pd.length
     ? `<p>Your priorities move your score by <b>${fmt(r.score - ra.score)}</b> compared with weighting everything like the average person.</p><div id="prioBars" class="chart-host"></div>`
-    : `<p class="m">You’re using the research average for every factor. Change it in <button type="button" class="linkbtn" data-step="4" data-go>step 5, Priorities</button> to make the model yours.</p>`;
+    : `<p class="m empty">${faceSVG(8, 'tiny')} <span>You’re using the research average for every factor. Turn up what matters to you in <button type="button" class="linkbtn" data-step="4" data-go>step 5, Priorities</button>, and this card will show how your choices change the picture.</span></p>`;
   if (pd.length) hbars($('#prioBars'), pd.map(([k, v]) => ({ label: NAMES[k], value: v, html: `<b>${NAMES[k]}</b><br>Your weight ${S.w[k]} vs. 5<br>${fmt(v)} points` })), { labelW: 190, width: 460 });
 
   $('#moneyCard').innerHTML = moneyHTML(y, liv(y));
@@ -383,7 +387,7 @@ function renderWhatIfOut() {
   dEl.className = 'wi-delta ' + (d > 0.004 ? 'pos' : d < -0.004 ? 'neg' : '');
   dEl.textContent = Math.abs(d) < 0.005 ? 'Pick a scenario or move a dial to see the change.' : `${fmt(d)} points of life satisfaction`;
   $('#wiPillScore').textContent = `${b.score.toFixed(2)}  (${fmt(d)})`;
-  bloom($('#wiBloom'), b.c, { names: NAMES, score: b.score, label: 'what if', size: 300 });
+  bloom($('#wiBloom'), b.c, { names: NAMES, score: b.score, size: 300 });
   const ch = Object.keys(b.c).map(k => [k, b.c[k] - a.c[k]]).filter(([, v]) => Math.abs(v) >= 0.005).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1]));
   if (ch.length) hbars($('#wiBars'), ch.map(([k, v]) => ({ label: NAMES[k], value: v })), { labelW: 170, width: 400 });
   else $('#wiBars').innerHTML = '';
@@ -686,7 +690,7 @@ async function share(btn) {
   const r = yScore(), lv = levers(S.you, S.w)[0];
   const url = location.origin + location.pathname;
   const txt = `My modelled life satisfaction: ${r.score.toFixed(1)}/10 (the average person is 7.16).${lv ? ` My biggest lever: ${lv.label.toLowerCase()} (${fmt(lv.d)}).` : ''} Build your own: ${url}`;
-  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copied'; }
+  try { await navigator.clipboard.writeText(txt); btn.innerHTML = `${faceSVG(10, 'tiny')} Copied`; }
   catch { window.prompt('Copy this summary:', txt); }
   setTimeout(() => { btn.textContent = 'Copy a summary'; }, 2200);
 }

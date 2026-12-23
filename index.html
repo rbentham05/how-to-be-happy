@@ -8,9 +8,9 @@
 <meta property="og:title" content="How to Be Happy — an economic model of life satisfaction">
 <meta property="og:description" content="See how work, money, relationships and health shape your modelled life satisfaction, weighted by what matters to you. Built from peer-reviewed research.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#f7f6f2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b2a4a'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23e9c46a' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/newsreader-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-56 -56 112 112'%3E%3Ccircle r='52' fill='%23ffc83d'/%3E%3Cellipse cx='-17' cy='-13' rx='6.5' ry='9' fill='%2300356b'/%3E%3Cellipse cx='17' cy='-13' rx='6.5' ry='9' fill='%2300356b'/%3E%3Cpath d='M-25,9Q0,42 25,9' fill='none' stroke='%2300356b' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fraunces-latin-soft-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -20,7 +20,7 @@
 <header class="top" id="top">
   <div class="top-in">
     <a class="brand" href="#/" aria-label="How to Be Happy, home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><circle class="o" cx="16" cy="16" r="6.5"/><circle class="i" cx="16" cy="16" r="2.4"/></svg>
+      <svg class="smiley logo" viewBox="-56 -56 112 112" aria-hidden="true"><circle class="sf" r="50"/><g class="eyes"><ellipse cx="-17" cy="-12" rx="5.5" ry="7.5"/><ellipse cx="17" cy="-12" rx="5.5" ry="7.5"/></g><path class="mouth" d="M-23,10Q0,40 23,10"/></svg>
       <span>How to Be Happy</span>
     </a>
     <nav class="nav" aria-label="Sections">
@@ -36,6 +36,8 @@
 
 <!-- ============ HOME ============ -->
 <section class="view" id="v-home" aria-labelledby="h-home">
+  <div class="hero-wrap">
+  <div class="hero-bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i></div>
   <div class="hero">
     <div class="hero-copy">
       <p class="eyebrow">An economic model of life satisfaction</p>
@@ -49,15 +51,17 @@
     </div>
     <figure class="hero-fig">
       <div id="heroBloom" class="bloom-host"></div>
+      <div class="bigscore"><span id="heroScore">7.1</span><span class="of">/10 · an example profile</span></div>
       <figcaption>Each petal is one part of life. Outward petals lift the score above the average person’s 7.16; inward petals lower it. This is an example profile; hover a petal for its value.</figcaption>
     </figure>
   </div>
+  </div>
 
-  <div class="wrap steps3">
+  <div class="band"><div class="wrap steps3">
     <a class="tile" href="#/model"><span class="num">1</span><h3>Answer</h3><p>A few questions about your work, money, people and health. Sensible defaults fill in the rest.</p></a>
     <a class="tile" href="#/model"><span class="num">2</span><h3>Weight</h3><p>Turn up what matters to you and down what doesn’t. That is what makes it your utility function.</p></a>
     <a class="tile" href="#/whatif"><span class="num">3</span><h3>Explore</h3><p>Try a what-if, or compare careers and cities, including taxes, rent and local prices.</p></a>
-  </div>
+  </div></div>
 
   <div class="wrap split">
     <div>
@@ -95,12 +99,14 @@
       <aside class="scorecard card" id="scoreCard" aria-live="polite" aria-label="Your score">
         <p class="eyebrow">Modelled life satisfaction</p>
         <div id="bloom" class="bloom-host"></div>
+        <div class="bigscore"><span id="scoreNum" data-v="7.16">7.1</span><span class="of">/10</span></div>
         <p class="delta" id="scoreDelta"></p>
         <p class="pct m" id="scorePct"></p>
         <ul class="floor" id="floor" aria-label="The basics everyone needs"></ul>
       </aside>
     </div>
-
+  </div>
+  <div class="band story-band"><div class="wrap">
     <section id="story" class="story" aria-labelledby="h-story">
       <div class="rhead"><h3 id="h-story">Your story</h3><button class="btn small ghost" id="shareBtn" type="button">Copy a summary</button></div>
       <div class="stories">
@@ -130,8 +136,8 @@
         <div class="dbody"><p class="sub">How much your activities lift your mood in a typical waking hour, on a 0–100 happiness scale (Bryson and MacKerron 2017). Momentary happiness is a different measure from life satisfaction, so it isn’t added to your score.</p><div id="moodBox"></div></div>
       </details>
     </section>
-  </div>
-  <a class="pill" href="#scoreCard" id="pill"><span>Your score</span><b id="pillScore">–</b></a>
+  </div></div>
+  <a class="pill" href="#scoreCard" id="pill"><span><svg class="smiley tiny" viewBox="-56 -56 112 112" aria-hidden="true"><circle class="sf" r="50"/><g class="eyes"><ellipse cx="-17" cy="-12" rx="5.5" ry="7.5"/><ellipse cx="17" cy="-12" rx="5.5" ry="7.5"/></g><path class="mouth" d="M-23,10Q0,40 23,10"/></svg> Your score</span><b id="pillScore">–</b></a>
 </section>
 
 <!-- ============ WHAT IF ============ -->
@@ -165,7 +171,7 @@
       </aside>
     </div>
   </div>
-  <a class="pill" href="#wiOut" id="wiPill"><span>What if</span><b id="wiPillScore">–</b></a>
+  <a class="pill" href="#wiOut" id="wiPill"><span><svg class="smiley tiny" viewBox="-56 -56 112 112" aria-hidden="true"><circle class="sf" r="50"/><g class="eyes"><ellipse cx="-17" cy="-12" rx="5.5" ry="7.5"/><ellipse cx="17" cy="-12" rx="5.5" ry="7.5"/></g><path class="mouth" d="M-23,10Q0,40 23,10"/></svg> What if</span><b id="wiPillScore">–</b></a>
 </section>
 
 <!-- ============ COMPARE ============ -->
@@ -192,9 +198,11 @@
         <summary><span><b>Every contribution</b><span class="m">Points each factor adds or removes in each option</span></span><span class="chev" aria-hidden="true"></span></summary>
         <div class="dbody"><div id="carTable" class="tablewrap"></div></div>
       </details>
-      <div class="rhead mt"><h3>Your options</h3></div>
-      <div class="chips" id="carAdd" role="group" aria-label="Add a career"></div>
-      <div class="car-cards" id="carCards"></div>
+      <div class="optsbox">
+        <div class="rhead opts-head"><h3>Your options</h3><p class="m">Open a card to change its city, pay, hours or conditions.</p></div>
+        <div class="chips" id="carAdd" role="group" aria-label="Add a career"></div>
+        <div class="car-cards" id="carCards"></div>
+      </div>
     </div>
 
     <div id="c-life" hidden>
@@ -315,7 +323,7 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><b>How to Be Happy</b> · Rhys Bentham · Yale University</p>
+    <p class="foot-brand"><svg class="smiley tiny" viewBox="-56 -56 112 112" aria-hidden="true"><circle class="sf" r="50"/><g class="eyes"><ellipse cx="-17" cy="-12" rx="5.5" ry="7.5"/><ellipse cx="17" cy="-12" rx="5.5" ry="7.5"/></g><path class="mouth" d="M-23,10Q0,40 23,10"/></svg> <b>How to Be Happy</b> · Rhys Bentham · Yale University</p>
     <p class="m">An illustrative, research-informed estimate, not a psychological assessment, a prediction, or tax advice. Calculations run in your browser; nothing is collected. <a href="#/method">Method and sources</a> · <a href="https://github.com/rbentham05/how-to-be-happy">Source code</a></p>
   </div>
 </footer>

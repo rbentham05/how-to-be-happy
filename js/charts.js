@@ -203,18 +203,29 @@ export function tween(node, to, { digits = 1, ms = 650 } = {}) {
   requestAnimationFrame(step);
 }
 
+// ---- the smiley: a face that always smiles, a little more as the score rises ----
+// Mouth depth runs from a gentle smile (score 0) to a wide grin (score 10); it never frowns.
+export const mouthPath = (r, score) => {
+  const k = Math.min(1, Math.max(0, score / 10)), w = r * (0.42 + 0.08 * k), y = r * 0.2, d = r * (0.1 + 0.32 * k);
+  return `M${-w},${y}Q0,${y + d * 2} ${w},${y}`;
+};
+export function faceSVG(score = 7, cls = '') {
+  const r = 50;
+  return `<svg class="smiley ${cls}" viewBox="-56 -56 112 112" aria-hidden="true"><circle class="sf" r="${r}"/><g class="eyes"><ellipse cx="-17" cy="-12" rx="5.5" ry="7.5"/><ellipse cx="17" cy="-12" rx="5.5" ry="7.5"/></g><path class="mouth" d="${mouthPath(r, score)}"/></svg>`;
+}
+
 // ---- the "bloom": a living picture of your utility function ----
-// Each factor is a petal on a ring. The ring is the average person (7.16). Petals grow outward for factors that
-// lift your score and inward for factors that lower it. Petal length uses a square-root scale so small effects stay
-// visible; the tooltip gives the exact value.
+// Each factor is a petal on a ring, coloured by its part of life. The ring is the average person (7.16). Petals grow
+// outward for factors that lift your score and inward (lighter) for factors that lower it. Petal length uses a
+// square-root scale so small effects stay visible; the tooltip gives the exact value. A smiley sits in the middle.
 export const DOMAINS = [
   ['Work', ['job', 'hours', 'tired', 'worry', 'family', 'cowork', 'secure', 'boss', 'wfh', 'commute', 'growth', 'promo', 'control', 'flex', 'safety']],
   ['Money', ['income', 'cushion', 'invest', 'buytime']],
   ['People', ['partner', 'kids']],
   ['Health', ['mental', 'health']],
 ];
-export function bloom(host, c, { names = {}, score = null, label = 'out of 10', size = 400 } = {}) {
-  const S = size, C = S / 2, R = S * 0.28, r0 = S * 0.17, outMax = S * 0.155, inMax = R - r0 - 8;
+export function bloom(host, c, { names = {}, score = null, size = 400 } = {}) {
+  const S = size, C = S / 2, R = S * 0.3, r0 = S * 0.16, outMax = S * 0.135, inMax = R - r0 - 10;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let st = host._bloom;
   if (!st || st.size !== S) {
@@ -223,32 +234,39 @@ export function bloom(host, c, { names = {}, score = null, label = 'out of 10', 
     const gap = 1.4, slots = DOMAINS.reduce((a, [, ks]) => a + ks.length, 0) + gap * DOMAINS.length, step = (Math.PI * 2) / slots;
     const ringG = el('g', { class: 'breathe' }, s);
     el('circle', { cx: C, cy: C, r: R, class: 'ring' }, ringG);
-    el('circle', { cx: C, cy: C, r: r0, class: 'core' }, s);
     const bars = {};
     let a = -Math.PI / 2 + step * gap / 2;
     DOMAINS.forEach(([dname, keys]) => {
-      const a0 = a;
+      const a0 = a, dc = dname.toLowerCase();
+      const arcG = el('g', {}, s);
       keys.forEach(k => {
         const ang = a + step / 2;
-        const g = el('g', {}, s);
+        const g = el('g', { class: 'pg d-' + dc }, s);
         const line = el('line', { x1: C + R * Math.cos(ang), y1: C + R * Math.sin(ang), x2: C + R * Math.cos(ang), y2: C + R * Math.sin(ang), class: 'petal' }, g);
-        const hit = el('line', { x1: C + (r0 + 4) * Math.cos(ang), y1: C + (r0 + 4) * Math.sin(ang), x2: C + (R + outMax + 6) * Math.cos(ang), y2: C + (R + outMax + 6) * Math.sin(ang), class: 'phit' }, g);
+        const hit = el('line', { x1: C + (r0 + 6) * Math.cos(ang), y1: C + (r0 + 6) * Math.sin(ang), x2: C + (R + outMax + 6) * Math.cos(ang), y2: C + (R + outMax + 6) * Math.sin(ang), class: 'phit' }, g);
         bars[k] = { line, ang, len: 0 };
-        bindTip(hit, () => { const v = st.vals[k] || 0; return `<b>${esc(names[k] || k)}</b><br>${Math.abs(v) < 0.005 ? 'No effect with your answers' : fmt(v) + ' points'}<br><span class="m">${dname}</span>`; });
+        bindTip(hit, () => { const v = st.vals[k] || 0; return `<b>${esc(names[k] || k)}</b><br>${Math.abs(v) < 0.005 ? 'No effect with your answers' : (v > 0 ? 'Lifts your score ' : 'Lowers your score ') + fmt(v)}<br><span class="m">${dname}</span>`; });
         a += step;
       });
-      const mid = (a0 + a) / 2, lr = R + outMax + S * 0.045;
-      const t = text(s, C + lr * Math.cos(mid), C + lr * Math.sin(mid) + 5, dname, { class: 'dlbl', 'text-anchor': 'middle' });
-      // domain arc under the petals
-      const ar = R, p0 = [C + ar * Math.cos(a0 + step * 0.15), C + ar * Math.sin(a0 + step * 0.15)], p1 = [C + ar * Math.cos(a - step * 0.15), C + ar * Math.sin(a - step * 0.15)];
-      el('path', { d: `M${p0[0]},${p0[1]}A${ar},${ar} 0 ${a - a0 > Math.PI ? 1 : 0} 1 ${p1[0]},${p1[1]}`, class: 'darc' }, s);
-      void t;
+      const p0 = [C + R * Math.cos(a0 + step * 0.2), C + R * Math.sin(a0 + step * 0.2)], p1 = [C + R * Math.cos(a - step * 0.2), C + R * Math.sin(a - step * 0.2)];
+      el('path', { d: `M${p0[0]},${p0[1]}A${R},${R} 0 ${a - a0 > Math.PI ? 1 : 0} 1 ${p1[0]},${p1[1]}`, class: 'darc d-' + dc }, arcG);
+      const mid = (a0 + a) / 2, lr = R + outMax + S * 0.06;
+      text(s, C + lr * Math.cos(mid), C + lr * Math.sin(mid) + 5, dname, { class: 'dlbl d-' + dc, 'text-anchor': 'middle' });
       a += step * gap;
     });
-    const num = text(s, C, C + S * 0.025, '', { class: 'bnum', 'text-anchor': 'middle' });
-    const sub = text(s, C, C + S * 0.075, label, { class: 'bsub', 'text-anchor': 'middle' });
+    // the face
+    const fr = r0, face = el('g', { class: 'face', transform: `translate(${C},${C})` }, s);
+    const inner = el('g', { class: 'face-in' }, face);
+    el('circle', { r: fr, class: 'sf' }, inner);
+    const cheeks = el('g', { class: 'cheeks' }, inner);
+    el('ellipse', { cx: -fr * 0.55, cy: fr * 0.18, rx: fr * 0.16, ry: fr * 0.1 }, cheeks);
+    el('ellipse', { cx: fr * 0.55, cy: fr * 0.18, rx: fr * 0.16, ry: fr * 0.1 }, cheeks);
+    const eyes = el('g', { class: 'eyes' }, inner);
+    el('ellipse', { cx: -fr * 0.34, cy: -fr * 0.22, rx: fr * 0.11, ry: fr * 0.15 }, eyes);
+    el('ellipse', { cx: fr * 0.34, cy: -fr * 0.22, rx: fr * 0.11, ry: fr * 0.15 }, eyes);
+    const mouth = el('path', { class: 'mouth', d: mouthPath(fr, 7), 'stroke-width': fr * 0.11 }, inner);
     host.replaceChildren(s);
-    st = host._bloom = { size: S, s, bars, num, sub, vals: {}, raf: 0 };
+    st = host._bloom = { size: S, s, bars, face, mouth, cheeks, fr, vals: {}, raf: 0, score: null, mraf: 0 };
   }
   st.vals = { ...c };
   const target = {};
@@ -257,7 +275,20 @@ export function bloom(host, c, { names = {}, score = null, label = 'out of 10', 
     target[k] = Math.abs(v) < 0.005 ? 0 : v > 0 ? Math.max(5, outMax * m) : -Math.max(5, inMax * m);
     st.bars[k].line.setAttribute('class', 'petal ' + (target[k] > 0 ? 'pos' : target[k] < 0 ? 'neg' : 'zero'));
   }
-  if (score != null) { st.num.textContent = score.toFixed(1); st.s.setAttribute('aria-label', `Modelled life satisfaction ${score.toFixed(1)} out of 10`); }
+  if (score != null) {
+    st.s.setAttribute('aria-label', `Modelled life satisfaction ${score.toFixed(1)} out of 10`);
+    const from = st.score ?? score;
+    if (st.score != null && score - st.score > 0.02 && !reduce) { st.face.classList.remove('beam'); void st.face.getBBox; requestAnimationFrame(() => st.face.classList.add('beam')); setTimeout(() => st.face.classList.remove('beam'), 900); }
+    st.score = score;
+    st.cheeks.style.opacity = Math.max(0, Math.min(0.75, (score - 6) / 4 * 0.75));
+    cancelAnimationFrame(st.mraf);
+    if (reduce || Math.abs(from - score) < 1e-6) st.mouth.setAttribute('d', mouthPath(st.fr, score));
+    else {
+      const t0 = performance.now();
+      const mt = now => { const k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3); st.mouth.setAttribute('d', mouthPath(st.fr, from + (score - from) * e)); if (k < 1) st.mraf = requestAnimationFrame(mt); };
+      st.mraf = requestAnimationFrame(mt);
+    }
+  }
   const draw = f => {
     for (const k in st.bars) {
       const b = st.bars[k], len = b.from + (target[k] - b.from) * f; b.len = len;

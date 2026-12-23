@@ -32,7 +32,7 @@ Lifetime = Σ_t β^t U_t ÷ Σ_t β^t
 | `js/data.js` | Sources, parameter documentation, career presets |
 | `js/charts.js` | Small SVG charts |
 | `js/app.js` | Interface |
-| `fonts/` | Self-hosted Newsreader and IBM Plex (SIL Open Font License) |
+| `fonts/` | Self-hosted Fraunces, Newsreader and IBM Plex (SIL Open Font License) |
 | `tests/` | Tests (see below) |
 
 ## Run locally

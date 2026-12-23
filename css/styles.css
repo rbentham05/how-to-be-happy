@@ -233,7 +233,7 @@ details.more summary::-webkit-details-marker{display:none}
 details.more summary::before{content:'+';font:400 18px/1 var(--sans);width:12px}details.more[open] summary::before{content:'−'}
 .wgroup{font:600 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:22px 0 2px}
 .wgroup:first-of-type{margin-top:4px}
-.wrow{display:grid;grid-template-columns:1fr 160px 44px;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
+.wrow{display:grid;grid-template-columns:1fr 160px 62px;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
 .wrow label{font-size:14.5px}
 .wrow output{font:500 13px var(--mono);text-align:right;white-space:nowrap}
 #resetW{margin-top:16px}
@@ -430,7 +430,7 @@ td.num{font-family:var(--mono);font-size:13px;white-space:nowrap}
   .grid2{grid-template-columns:1fr}
   .grid2 .q:first-of-type{border-top:1px solid var(--line)}
   .panel h3{font-size:26px}
-  .wrow{grid-template-columns:1fr 110px 40px;gap:10px}
+  .wrow{grid-template-columns:1fr 104px 58px;gap:10px}
   .scorecard{grid-template-columns:132px 1fr;gap:2px 14px;padding:18px}
   .scorecard .bloom-host{max-width:132px}
   .scorecard .bloom .dlbl{display:none}

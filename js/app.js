@@ -128,8 +128,9 @@ function renderHome() {
 
 // ---------------- model ----------------
 const STEPS = [
-  { id: 'work', title: 'Work' }, { id: 'money', title: 'Money' }, { id: 'people', title: 'People' },
-  { id: 'health', title: 'Health' }, { id: 'weights', title: 'Priorities' }];
+  { id: 'weights', title: 'Priorities' }, { id: 'work', title: 'Work' }, { id: 'money', title: 'Money' },
+  { id: 'people', title: 'People' }, { id: 'health', title: 'Health' }];
+const stepOf = id => STEPS.findIndex(s => s.id === id);
 function stepHTML(id) {
   const y = S.you;
   if (id === 'work') {
@@ -172,7 +173,7 @@ function stepHTML(id) {
       ${slider('you.interf', 'How much do these feelings get in the way of daily life?', 'Not at all', 'A lot')}
       <p class="care">If you’re struggling, talk to someone you trust or a professional. In the U.S. and Canada you can call or text 988.</p>`;
   const groups = DOMAINS.map(([d, ks]) => [d, ks.filter(k => M.WKEYS.includes(k))]).filter(([, ks]) => ks.length);
-  return `<h3>What matters to you</h3><p class="intro">A 5 counts a factor the way the average person in the research does. Turn it up to count it more, or down to 0 to leave it out.</p>
+  return `<h3>What matters to you?</h3><p class="intro">Start here, before the details of your life. A 5 counts a factor the way the average person in the research does. Turn it up to count it more, or down to 0 to leave it out. You can come back and change these any time.</p>
       ${groups.map(([d, ks]) => `<p class="wgroup">${d}</p>${ks.map(k => `<div class="wrow"><label for="w.${k}">${WLABEL[k]}</label><input type="range" id="w.${k}" data-p="w.${k}" data-f="w" min="0" max="10" step="1" value="${S.w[k]}"><output id="o-w.${k}" data-f="w">${fmtFns.w(S.w[k])}</output></div>`).join('')}`).join('')}
       <p class="help">Having a job, a partner, money worries, mental health and physical health aren’t weighted: the research finds they matter for everyone.</p>
       <button class="btn small ghost" type="button" id="resetW">Reset to the research average</button>`;
@@ -269,7 +270,7 @@ function renderModelOutputs() {
   const pd = M.WKEYS.map(k => [k, (r.c[k] || 0) - (ra.c[k] || 0)]).filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
   $('#stPrio').innerHTML = pd.length
     ? `<p>Your priorities move your score by <b>${fmt(r.score - ra.score)}</b> compared with weighting everything like the average person.</p><div id="prioBars" class="chart-host"></div>`
-    : `<p class="m empty">${faceSVG(8, 'tiny')} <span>You’re using the research average for every factor. Turn up what matters to you in <button type="button" class="linkbtn" data-step="4" data-go>step 5, Priorities</button>, and this card will show how your choices change the picture.</span></p>`;
+    : `<p class="m empty">${faceSVG(8, 'tiny')} <span>You’re using the research average for every factor. Turn up what matters to you in <button type="button" class="linkbtn" data-step="${stepOf('weights')}" data-go>step 1, Priorities</button>, and this card will show how your choices change the picture.</span></p>`;
   if (pd.length) hbars($('#prioBars'), pd.map(([k, v]) => ({ label: NAMES[k], value: v, html: `<b>${NAMES[k]}</b><br>Your weight ${S.w[k]} vs. 5<br>${fmt(v)} points` })), { labelW: 190, width: 460 });
 
   $('#moneyCard').innerHTML = moneyHTML(y, liv(y));
@@ -404,7 +405,7 @@ function renderWhatIfOut() {
   if (wi.payPct) notes.push(`Pay counts in percentages: a ${Math.abs(wi.payPct)}% ${wi.payPct < 0 ? 'cut' : 'raise'} moves your score the same amount at any salary (0.323 per log point, Stutzer and Frey 2006).`);
   if (wi.commute != null && wi.commute !== +y.commute) notes.push('Each minute of daily commuting is worth about −0.002 points, from comparing lottery wins with commuting studies (Lindqvist et al. 2020, §5.3).');
   if (wi.partner && wi.partner !== y.partner) notes.push('Part of the marriage effect is selection: happier people are more likely to marry. Stutzer and Frey find about 0.31 remains when following the same people.');
-  if (z.city !== y.city) notes.push(S.adjust || T.city(z.city).cur !== T.city(y.city).cur ? 'Moving changes how your pay is read: it is converted between currencies' + (S.adjust ? ' and restated in U.S.-average prices.' : '.') : 'The score doesn’t change with a move inside the U.S. unless you turn on “adjust pay for local prices” in Your model, step 2. The money picture above does change.');
+  if (z.city !== y.city) notes.push(S.adjust || T.city(z.city).cur !== T.city(y.city).cur ? 'Moving changes how your pay is read: it is converted between currencies' + (S.adjust ? ' and restated in U.S.-average prices.' : '.') : 'The score doesn’t change with a move inside the U.S. unless you turn on “adjust pay for local prices” in Your model, Money step. The money picture above does change.');
   if (S.wiLink && (wi.hoursDelta || 0) < 0) notes.push('Your linked assumption is on: tiredness and time taken from people fall with the hours you cut.');
   notes.push('These are average effects from studies of other people, not a forecast for you.');
   $('#wiNotes').innerHTML = notes.map(n => `<p>${n}</p>`).join('');

@@ -29,6 +29,9 @@ with sync_playwright() as p:
     pg.goto(URL + '#/model'); pg.wait_for_timeout(800)
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
 
+    # the first step is Priorities
+    checks += 1
+    if 'What matters to you' not in pg.inner_text('#stepPanel'): fails.append('first step is not Priorities')
     # default example
     pg.wait_for_timeout(900)
     pg.wait_for_timeout(800); s = pg.inner_text('#scoreNum'); checks += 1
@@ -56,14 +59,14 @@ with sync_playwright() as p:
             cb.click(); pg.wait_for_timeout(50); score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'step {step} checkbox on')
             pg.query_selector_all('#stepPanel input[type=checkbox]')[cb_i].click(); pg.wait_for_timeout(50)
     # money inputs: empty, negative, huge
-    pg.click('[data-step="1"]')
+    pg.click('[data-step="2"]')
     for v in ('', '-500', '99999999999'):
         pg.fill('#you\\.cash', v); score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'cash={v!r}')
     pg.click('#resetW') if pg.query_selector('#resetW') else None
     # weights reset
-    pg.click('[data-step="4"]'); pg.click('#resetW'); pg.wait_for_timeout(100)
+    pg.click('[data-step="0"]'); pg.click('#resetW'); pg.wait_for_timeout(100)
     # money step: every city, typed costs, back to estimates, local-price adjustment
-    pg.click('[data-step="1"]'); pg.wait_for_timeout(100)
+    pg.click('[data-step="2"]'); pg.wait_for_timeout(100)
     for c in pg.eval_on_selector_all('#youCity option', 'os => os.map(o => o.value)'):
         pg.select_option('#youCity', c); pg.wait_for_timeout(60)
         score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'city {c}')

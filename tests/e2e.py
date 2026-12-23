@@ -31,8 +31,10 @@ with sync_playwright() as p:
 
     # default example
     pg.wait_for_timeout(900)
-    s = pg.inner_text('#score'); checks += 1
+    s = pg.text_content('#bloom .bnum'); checks += 1
     if s != '7.1': fails.append(f'default score shows {s}, expected 7.1')
+    checks += 1
+    if abs(float(pg.evaluate("document.getElementById('scoreCard').dataset.v")) - 7.0588) > 0.01: fails.append('default score not 7.06')
 
     # every step, every slider to min and max, every select option, every checkbox
     for step in range(5):
@@ -43,24 +45,45 @@ with sync_playwright() as p:
             el = pg.query_selector_all('#stepPanel input[type=range]')[i]
             lo, hi = el.get_attribute('min'), el.get_attribute('max')
             for v in (lo, hi, lo):
-                set_range(pg, el, v); score_ok(pg.evaluate("document.getElementById('score').dataset.v"), f'step {step} slider {i}={v}')
+                set_range(pg, el, v); score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'step {step} slider {i}={v}')
         for sel_i in range(len(pg.query_selector_all('#stepPanel select'))):
             sel = pg.query_selector_all('#stepPanel select')[sel_i]
             for opt in sel.eval_on_selector_all('option', 'os => os.map(o => o.value)'):
                 pg.query_selector_all('#stepPanel select')[sel_i].select_option(opt); pg.wait_for_timeout(30)
-                score_ok(pg.evaluate("document.getElementById('score').dataset.v"), f'step {step} select {sel_i}={opt}')
+                score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'step {step} select {sel_i}={opt}')
         for cb_i in range(len(pg.query_selector_all('#stepPanel input[type=checkbox]'))):
             cb = pg.query_selector_all('#stepPanel input[type=checkbox]')[cb_i]
-            cb.click(); pg.wait_for_timeout(50); score_ok(pg.evaluate("document.getElementById('score').dataset.v"), f'step {step} checkbox on')
+            cb.click(); pg.wait_for_timeout(50); score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'step {step} checkbox on')
             pg.query_selector_all('#stepPanel input[type=checkbox]')[cb_i].click(); pg.wait_for_timeout(50)
     # money inputs: empty, negative, huge
     pg.click('[data-step="1"]')
     for v in ('', '-500', '99999999999'):
-        pg.fill('#you\\.cash', v); score_ok(pg.evaluate("document.getElementById('score').dataset.v"), f'cash={v!r}')
+        pg.fill('#you\\.cash', v); score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'cash={v!r}')
     pg.click('#resetW') if pg.query_selector('#resetW') else None
     # weights reset
     pg.click('[data-step="4"]'); pg.click('#resetW'); pg.wait_for_timeout(100)
+    # money step: every city, typed costs, back to estimates, local-price adjustment
+    pg.click('[data-step="1"]'); pg.wait_for_timeout(100)
+    for c in pg.eval_on_selector_all('#youCity option', 'os => os.map(o => o.value)'):
+        pg.select_option('#youCity', c); pg.wait_for_timeout(60)
+        score_ok(pg.evaluate("document.getElementById('scoreCard').dataset.v"), f'city {c}')
+        checks += 1
+        if '$' not in pg.inner_text('#moneyCard'): fails.append(f'money card empty for {c}')
+    pg.select_option('#youCity', 'nyc'); pg.wait_for_timeout(80)
+    pg.evaluate("document.querySelectorAll('#stepPanel details').forEach(d => d.open = true)")
+    pg.fill('#you-rent', '2500'); pg.wait_for_timeout(60)
+    checks += 1
+    if not pg.query_selector('[data-auto="you.rent"]'): fails.append('typing rent did not offer "use estimate"')
+    pg.click('[data-auto="you.rent"]'); pg.wait_for_timeout(80)
+    before = float(pg.evaluate("document.getElementById('scoreCard').dataset.v"))
+    pg.evaluate("document.querySelectorAll('#stepPanel details').forEach(d => d.open = true)")
+    pg.check('#adjust'); pg.wait_for_timeout(100)
+    after = float(pg.evaluate("document.getElementById('scoreCard').dataset.v")); checks += 1
+    if not after < before: fails.append(f'adjust for NYC prices should lower the pay term ({before} -> {after})')
+    pg.evaluate("document.querySelectorAll('#stepPanel details').forEach(d => d.open = true)")
+    pg.uncheck('#adjust'); pg.wait_for_timeout(100)
     # mood: add every activity
+    pg.evaluate("document.getElementById('freeTime').open = true"); pg.wait_for_timeout(100)
     while pg.query_selector('#addAct'):
         opts = pg.eval_on_selector_all('#addAct option', 'os => os.map(o => o.value).filter(Boolean)')
         if not opts: break
@@ -76,6 +99,7 @@ with sync_playwright() as p:
 
     # ---- what if ----
     pg.goto(URL + '#/whatif'); pg.wait_for_timeout(500)
+    pg.evaluate("document.getElementById('wiFine').open = true")
     for i in range(len(pg.query_selector_all('[data-preset]'))):
         pg.query_selector_all('[data-preset]')[i].click(); pg.wait_for_timeout(60)
         score_ok(pg.evaluate("document.getElementById('wiThen').dataset.v"), f'preset {i} on')
@@ -91,12 +115,19 @@ with sync_playwright() as p:
         el = pg.query_selector_all('#wiControls input[type=range]')[i]
         for v in (el.get_attribute('min'), el.get_attribute('max')):
             set_range(pg, el, v); score_ok(pg.evaluate("document.getElementById('wiThen').dataset.v"), f'whatif slider {i}={v}')
+    for c in ['cal', 'tor', 'hou']:
+        pg.select_option('#wiCity', c); pg.wait_for_timeout(80)
+        score_ok(pg.evaluate("document.getElementById('wiThen').dataset.v"), f'whatif move {c}')
+        checks += 1
+        if 'Left over' not in pg.inner_text('#wiMoney'): fails.append(f'what-if move {c}: no money line')
     pg.click('#wiReset'); pg.wait_for_timeout(100)
     checks += 1
-    if 'No change' not in pg.inner_text('#wiDelta'): fails.append('what-if reset did not clear')
+    if 'Pick a scenario' not in pg.inner_text('#wiDelta'): fails.append('what-if reset did not clear')
 
     # ---- careers ----
     pg.goto(URL + '#/careers'); pg.wait_for_timeout(500)
+    checks += 1
+    if pg.is_hidden('#c-year'): fails.append('#/careers alias did not open This year')
     for key in ['mc']:
         pg.click(f'[data-add="{key}"]'); pg.wait_for_timeout(100)
     checks += 1
@@ -109,16 +140,28 @@ with sync_playwright() as p:
         for v in (el.get_attribute('min'), el.get_attribute('max')):
             set_range(pg, el, v)
             for t in pg.query_selector_all('.cres .sc'): score_ok(t.inner_text(), f'career slider {i}={v}')
-    pg.fill('[data-c="0.pay"]', ''); pg.fill('[data-c="1.take"]', '0')
+    pg.fill('[data-c="0.pay"]', ''); pg.fill('#c1take', '0'); pg.wait_for_timeout(300)
     for t in pg.query_selector_all('.cres .sc'): score_ok(t.inner_text(), 'career empty pay')
-    pg.uncheck('#sameCity'); pg.wait_for_timeout(100); pg.check('#sameCity'); pg.wait_for_timeout(100)
+    checks += 1
+    if not pg.query_selector('[data-auto="1.take"]'): fails.append('typed take-home did not offer "use estimate"')
+    pg.click('[data-auto="1.take"]'); pg.wait_for_timeout(150)
+    for c in pg.eval_on_selector_all('#c2city option', 'os => os.map(o => o.value)'):
+        pg.evaluate("document.querySelector('[data-card=\"2\"]').open = true")
+        pg.select_option('#c2city', c); pg.wait_for_timeout(120)
+        for t in pg.query_selector_all('.cres .sc'): score_ok(t.inner_text(), f'career city {c}')
+    pg.evaluate("document.querySelectorAll('#c-year details').forEach(d => d.open = true)"); pg.wait_for_timeout(100)
+    checks += 1
+    if len(pg.query_selector_all('#carMoney tbody tr')) != 4: fails.append('money table rows')
     while len(pg.query_selector_all('[data-rm]:not([hidden])')) > 0:
+        pg.evaluate("document.querySelectorAll('#carCards details').forEach(d => d.open = true)")
         pg.query_selector_all('[data-rm]:not([hidden])')[0].click(); pg.wait_for_timeout(80)
     checks += 1
     if len(pg.query_selector_all('.cres')) != 1: fails.append('remove careers did not leave one')
 
     # ---- lifetime ----
     pg.goto(URL + '#/lifetime'); pg.wait_for_timeout(500)
+    checks += 1
+    if pg.is_hidden('#c-life'): fails.append('#/lifetime alias did not open the lifetime tab')
     for m in ['benjamin', 'custom', 'class']:
         pg.click(f'[data-beta="{m}"]'); pg.wait_for_timeout(80)
         for t in pg.query_selector_all('#lifeRes .sc'): score_ok(t.inner_text(), f'beta {m}')
@@ -140,14 +183,24 @@ with sync_playwright() as p:
     bad = [h for h in refs if not h.startswith('https://')]
     if bad or len(refs) < 20: fails.append(f'reference links: {len(refs)}, bad {bad}')
     json.dump(refs, open('/tmp/ref_links.json', 'w'))
+    checks += 2
+    if len(pg.query_selector_all('#cityTable tbody tr')) != 13: fails.append('city table rows')
+    if len(pg.query_selector_all('#moneySrc tbody tr')) < 12: fails.append('money source rows')
 
     # ---- navigation + keyboard ----
-    for v in ['model', 'whatif', 'careers', 'lifetime', 'method']:
+    for v in ['model', 'whatif', 'compare', 'method']:
         pg.click(f'.nav a[data-v="{v}"]'); pg.wait_for_timeout(120); checks += 1
         if pg.is_hidden(f'#v-{v}'): fails.append(f'nav to {v} failed')
     pg.goto(URL + '#/'); pg.keyboard.press('Tab'); pg.keyboard.press('Tab')
     checks += 1
     if not pg.evaluate("document.activeElement && document.activeElement.matches('a,button,input,select')"): fails.append('keyboard focus not on a control')
+
+    # ---- phone width: no sideways scrolling on any view ----
+    pg.set_viewport_size({'width': 375, 'height': 800})
+    for v in ['', 'model', 'whatif', 'compare', 'method']:
+        pg.goto(URL + '#/' + v); pg.wait_for_timeout(500); checks += 1
+        sw = pg.evaluate('document.documentElement.scrollWidth')
+        if sw > 376: fails.append(f'{v or "home"}: page {sw}px wide at 375px')
 
     if errors: fails.append('JS errors: ' + '; '.join(errors[:5]))
     b.close()

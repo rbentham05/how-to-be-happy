@@ -18,7 +18,7 @@ export function showTip(html, x, y) {
   t.style.transform = `translate(${Math.max(8, left)}px, ${top}px)`;
 }
 export const hideTip = () => { if (tip) tip.style.opacity = 0; };
-function bindTip(node, html) {
+export function bindTip(node, html) {
   node.addEventListener('pointermove', e => showTip(typeof html === 'function' ? html() : html, e.clientX, e.clientY));
   node.addEventListener('pointerleave', hideTip);
   node.setAttribute('tabindex', '0');
@@ -117,7 +117,7 @@ export function waterfall(host, base, items, total, { names }) {
 
 /** Horizontal bars from zero (diverging when values have both signs). items: [{label, value, html?, cls?}] */
 export function hbars(host, items, { unit = 'points', labelW = 230, digits = 2, width = 640 } = {}) {
-  const W = hostW(host, width), compact = W < 520, gap = 2, R = 58;
+  const W = hostW(host, width), compact = W < 420, gap = 2, R = 58;
   const rh = compact ? 44 : 30;
   labelW = compact ? 0 : Math.min(labelW, W * 0.48);
   const H = items.length * (rh + gap) + 4;
@@ -126,9 +126,10 @@ export function hbars(host, items, { unit = 'points', labelW = 230, digits = 2, 
   const z = both ? labelW + (W - labelW - R) / 2 : labelW;
   const span = both ? (W - labelW - R) / 2 : (W - labelW - R);
   const s = svg(W, H, 'chart hb');
-  el('line', { x1: z, x2: z, y1: 0, y2: H, class: 'zero' }, s);
+  if (!compact) el('line', { x1: z, x2: z, y1: 0, y2: H, class: 'zero' }, s);
   items.forEach((it, i) => {
     const y = i * (rh + gap);
+    if (compact) el('line', { x1: z, x2: z, y1: y + 18, y2: y + 40, class: 'zero' }, s);
     if (compact) text(s, 0, y + 14, it.label, { class: 'lbl' });
     else text(s, labelW - 12, y + rh / 2 + 5, it.label, { class: 'lbl', 'text-anchor': 'end' });
     const xEnd = it.value === 0 ? z + 0.5 : both ? z + span * it.value / m : z + span * Math.abs(it.value) / m;
@@ -200,4 +201,73 @@ export function tween(node, to, { digits = 1, ms = 650 } = {}) {
     if (k < 1 && node.dataset.v == String(to)) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+}
+
+// ---- the "bloom": a living picture of your utility function ----
+// Each factor is a petal on a ring. The ring is the average person (7.16). Petals grow outward for factors that
+// lift your score and inward for factors that lower it. Petal length uses a square-root scale so small effects stay
+// visible; the tooltip gives the exact value.
+export const DOMAINS = [
+  ['Work', ['job', 'hours', 'tired', 'worry', 'family', 'cowork', 'secure', 'boss', 'wfh', 'commute', 'growth', 'promo', 'control', 'flex', 'safety']],
+  ['Money', ['income', 'cushion', 'invest', 'buytime']],
+  ['People', ['partner', 'kids']],
+  ['Health', ['mental', 'health']],
+];
+export function bloom(host, c, { names = {}, score = null, label = 'out of 10', size = 400 } = {}) {
+  const S = size, C = S / 2, R = S * 0.28, r0 = S * 0.17, outMax = S * 0.155, inMax = R - r0 - 8;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let st = host._bloom;
+  if (!st || st.size !== S) {
+    const s = svg(S, S, 'chart bloom');
+    s.setAttribute('role', 'img');
+    const gap = 1.4, slots = DOMAINS.reduce((a, [, ks]) => a + ks.length, 0) + gap * DOMAINS.length, step = (Math.PI * 2) / slots;
+    const ringG = el('g', { class: 'breathe' }, s);
+    el('circle', { cx: C, cy: C, r: R, class: 'ring' }, ringG);
+    el('circle', { cx: C, cy: C, r: r0, class: 'core' }, s);
+    const bars = {};
+    let a = -Math.PI / 2 + step * gap / 2;
+    DOMAINS.forEach(([dname, keys]) => {
+      const a0 = a;
+      keys.forEach(k => {
+        const ang = a + step / 2;
+        const g = el('g', {}, s);
+        const line = el('line', { x1: C + R * Math.cos(ang), y1: C + R * Math.sin(ang), x2: C + R * Math.cos(ang), y2: C + R * Math.sin(ang), class: 'petal' }, g);
+        const hit = el('line', { x1: C + (r0 + 4) * Math.cos(ang), y1: C + (r0 + 4) * Math.sin(ang), x2: C + (R + outMax + 6) * Math.cos(ang), y2: C + (R + outMax + 6) * Math.sin(ang), class: 'phit' }, g);
+        bars[k] = { line, ang, len: 0 };
+        bindTip(hit, () => { const v = st.vals[k] || 0; return `<b>${esc(names[k] || k)}</b><br>${Math.abs(v) < 0.005 ? 'No effect with your answers' : fmt(v) + ' points'}<br><span class="m">${dname}</span>`; });
+        a += step;
+      });
+      const mid = (a0 + a) / 2, lr = R + outMax + S * 0.045;
+      const t = text(s, C + lr * Math.cos(mid), C + lr * Math.sin(mid) + 5, dname, { class: 'dlbl', 'text-anchor': 'middle' });
+      // domain arc under the petals
+      const ar = R, p0 = [C + ar * Math.cos(a0 + step * 0.15), C + ar * Math.sin(a0 + step * 0.15)], p1 = [C + ar * Math.cos(a - step * 0.15), C + ar * Math.sin(a - step * 0.15)];
+      el('path', { d: `M${p0[0]},${p0[1]}A${ar},${ar} 0 ${a - a0 > Math.PI ? 1 : 0} 1 ${p1[0]},${p1[1]}`, class: 'darc' }, s);
+      void t;
+      a += step * gap;
+    });
+    const num = text(s, C, C + S * 0.025, '', { class: 'bnum', 'text-anchor': 'middle' });
+    const sub = text(s, C, C + S * 0.075, label, { class: 'bsub', 'text-anchor': 'middle' });
+    host.replaceChildren(s);
+    st = host._bloom = { size: S, s, bars, num, sub, vals: {}, raf: 0 };
+  }
+  st.vals = { ...c };
+  const target = {};
+  for (const k in st.bars) {
+    const v = c[k] || 0, m = Math.sqrt(Math.min(Math.abs(v), 0.6) / 0.6);
+    target[k] = Math.abs(v) < 0.005 ? 0 : v > 0 ? Math.max(5, outMax * m) : -Math.max(5, inMax * m);
+    st.bars[k].line.setAttribute('class', 'petal ' + (target[k] > 0 ? 'pos' : target[k] < 0 ? 'neg' : 'zero'));
+  }
+  if (score != null) { st.num.textContent = score.toFixed(1); st.s.setAttribute('aria-label', `Modelled life satisfaction ${score.toFixed(1)} out of 10`); }
+  const draw = f => {
+    for (const k in st.bars) {
+      const b = st.bars[k], len = b.from + (target[k] - b.from) * f; b.len = len;
+      b.line.setAttribute('x2', C + (R + len) * Math.cos(b.ang)); b.line.setAttribute('y2', C + (R + len) * Math.sin(b.ang));
+    }
+  };
+  for (const k in st.bars) st.bars[k].from = st.bars[k].len;
+  cancelAnimationFrame(st.raf);
+  if (reduce) { draw(1); return; }
+  const t0 = performance.now();
+  const tick = now => { const k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3); draw(e); if (k < 1) st.raf = requestAnimationFrame(tick); };
+  st.raf = requestAnimationFrame(tick);
 }

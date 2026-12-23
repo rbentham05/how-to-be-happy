@@ -105,19 +105,19 @@ export const JOBQ = [
 ];
 
 const job = o => Object.assign({ pay: 100000, take: 6000, hours: 45, tired: 4, worry: 4, family: 3, cowork: 7, secure: 7, growth: 7, promo: 6,
-  control: 5, flex: 3, safety: 1, boss: 2, wfh: 4, commute: 20, prestige: 5, rent: 3500, other: 2000 }, o);
+  control: 5, flex: 3, safety: 1, boss: 2, wfh: 4, commute: 20, prestige: 5, rent: 1486, other: 1800,
+  city: 'nyc', share: true, takeAuto: true, rentAuto: true, otherAuto: true }, o);
 
-// Starting guesses for the careers tab. These are illustrative inputs, not data: users should change them.
 export const CAREER_PRESETS = {
-  ib: job({ name: 'Investment banking', pay: 190000, take: 10500, hours: 80, tired: 9, worry: 8, family: 8, cowork: 7, secure: 5, boss: 9, wfh: 2, growth: 7, promo: 7, control: 2, flex: 1, prestige: 9 }),
-  st: job({ name: 'Sales and trading', pay: 170000, take: 9500, hours: 55, tired: 6, worry: 5, family: 4, cowork: 8, secure: 5, boss: 2, wfh: 1, growth: 7, promo: 6, control: 5, flex: 1, prestige: 8 }),
-  mc: job({ name: 'Management consulting', pay: 110000, take: 6800, hours: 60, tired: 7, worry: 6, family: 6, cowork: 8, secure: 6, boss: 5, wfh: 3, growth: 8, promo: 7, control: 4, flex: 3, prestige: 7 }),
-  tech: job({ name: 'Technology', pay: 150000, take: 8200, hours: 48, tired: 5, worry: 4, family: 4, cowork: 7, secure: 5, boss: 2, wfh: 7, growth: 7, promo: 6, control: 6, flex: 6, prestige: 6 }),
-  ent: job({ name: 'Entrepreneurship', pay: 60000, take: 3600, hours: 65, tired: 7, worry: 9, family: 6, cowork: 5, secure: 2, boss: 1, wfh: 7, growth: 10, promo: 3, control: 10, flex: 9, commute: 10, prestige: 6 }),
+  ib: job({ name: 'Investment banking', pay: 190000, city: 'nyc', hours: 80, tired: 9, worry: 8, family: 8, cowork: 7, secure: 5, boss: 9, wfh: 2, growth: 7, promo: 7, control: 2, flex: 1, prestige: 9 }),
+  st: job({ name: 'Sales and trading', pay: 170000, city: 'nyc', hours: 55, tired: 6, worry: 5, family: 4, cowork: 8, secure: 5, boss: 2, wfh: 1, growth: 7, promo: 6, control: 5, flex: 1, prestige: 8 }),
+  mc: job({ name: 'Management consulting', pay: 110000, city: 'bos', hours: 60, tired: 7, worry: 6, family: 6, cowork: 8, secure: 6, boss: 5, wfh: 3, growth: 8, promo: 7, control: 4, flex: 3, prestige: 7 }),
+  tech: job({ name: 'Technology', pay: 150000, city: 'sf', hours: 48, tired: 5, worry: 4, family: 4, cowork: 7, secure: 5, boss: 2, wfh: 7, growth: 7, promo: 6, control: 6, flex: 6, prestige: 6 }),
+  ent: job({ name: 'Entrepreneurship', pay: 60000, city: 'nyc', hours: 65, tired: 7, worry: 9, family: 6, cowork: 5, secure: 2, boss: 1, wfh: 7, growth: 10, promo: 3, control: 10, flex: 9, commute: 10, prestige: 6 }),
   custom: job({ name: 'Custom career' }),
 };
 
-export const DEFAULT_YOU = Object.assign(job({ pay: 110000, take: 6800, hours: 70, tired: 8, worry: 7, family: 5, cowork: 8, secure: 6, boss: 7, wfh: 2, commute: 25,
+export const DEFAULT_YOU = Object.assign(job({ pay: 110000, hours: 70, tired: 8, worry: 7, family: 5, cowork: 8, secure: 6, boss: 7, wfh: 2, commute: 25,
   growth: 7, promo: 6, control: 4, flex: 2, safety: 1 }), {
   unemp: false, want: 50, partner: 'dating', bf: 8, friends: 8, kids: 'none', cash: 4000, invest: 0, health: 'none', stress: 5, buytime: 3,
   anx: 3, sad: 2, interf: 2, wander: 5, lift: 6, acts: {} });
@@ -139,3 +139,22 @@ export const PARTNER_OPTS = [['single', 'Single'], ['dating', 'Dating'], ['toget
 export const KID_OPTS = [['none', 'No kids'], ['exp', 'Expecting within a year'], ['born', 'Born this year'], ['1-2', '1–2 years old'], ['3-4', '3–4 years old'],
   ['5-9', '5–9 years old'], ['10-18', '10–18 years old'], ['adult', 'Grown up']];
 export const HEALTH_OPTS = [['none', 'No'], ['mild', 'Yes, mild'], ['moderate', 'Yes, moderate'], ['severe', 'Yes, severe']];
+
+// Data behind the money layer (taxes, rent, prices). Shown on the Method page.
+// url only where the page was opened while building the site; others are named so they can be looked up.
+export const MONEY_SOURCES = [
+  { what: 'U.S. federal brackets and standard deduction, 2026 (single)', src: 'IRS, Revenue Procedure 2025-32', url: '' },
+  { what: 'Social Security wage base ($184,500) and Medicare rates, 2026', src: 'Social Security Administration; IRS', url: '' },
+  { what: 'New York State brackets, $8,000 standard deduction and benefit recapture; New York City rates, 2026', src: 'New York State Department of Taxation and Finance, 2026 rate schedules', url: '' },
+  { what: 'California brackets, $5,900 standard deduction, $158 exemption credit, 1% over $1M, 2026', src: 'California Franchise Tax Board, 2026 tax rate schedules', url: '' },
+  { what: 'Massachusetts 5% and 4% surtax, $4,400 exemption; Illinois 4.95%, $2,925 exemption; D.C. brackets, 2026', src: 'Massachusetts DOR; Illinois DOR; D.C. Office of Tax and Revenue', url: '' },
+  { what: 'WA Cares payroll premium, 0.58% of wages', src: 'Washington State, WA Cares Fund', url: '' },
+  { what: 'Canada federal brackets, basic personal amount ($16,452, falling to $14,829), Canada employment amount ($1,501), 2026', src: 'Canada Revenue Agency, indexation of personal income tax amounts', url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html' },
+  { what: 'Alberta brackets and $22,769 personal amount, 2026', src: 'Government of Alberta, Personal income tax', url: 'https://www.alberta.ca/personal-income-tax' },
+  { what: 'Ontario and B.C. brackets, credits, Ontario surtax and Health Premium, 2026', src: 'KPMG, 2026 federal and provincial tax credit tables; Ontario Ministry of Finance; B.C. Ministry of Finance', url: '' },
+  { what: 'CPP (5.95% to $74,600), CPP2 (4% to $85,000) and EI (1.63% to $68,900), 2026', src: 'Canada Revenue Agency', url: '' },
+  { what: 'U.S. rents: 2-bedroom Fair Market Rents, FY2027 (40th-percentile gross rent for recent movers)', src: 'HUD, Fair Market Rents. Figures taken from HUD FY2027 tables as compiled by LendingTree and StartBusinessByState (the two agree on every 1-bedroom figure checked)', url: 'https://www.huduser.gov/portal/datasets/fmr.html' },
+  { what: 'Canadian rents: average asking rent, 2-bedroom apartment, Q2 2026 (Calgary $1,890, Toronto $2,650, Vancouver $3,030)', src: 'Statistics Canada and CMHC, Quarterly Rent Statistics, The Daily, Sept. 9, 2026', url: 'https://www150.statcan.gc.ca/n1/daily-quotidien/260909/dq260909c-eng.htm' },
+  { what: 'Regional Price Parities, all items, 2024 (U.S. = 100). Metro values are the last BEA published.', src: 'U.S. Bureau of Economic Analysis, via FRED for Boston, Chicago, Washington, Houston and Dallas', url: 'https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area' },
+  { what: 'Canadian dollars per U.S. dollar, 2025: 1.398 at market rates, 1.1667 at purchasing power parity', src: 'OECD, Consumption Tax Trends 2026, exchange-rate table (from the OECD Data Explorer)', url: 'https://www.oecd.org/en/publications/consumption-tax-trends-2026_1597a636-en/full-report/exchange-rates_f6359dd8.html' },
+];

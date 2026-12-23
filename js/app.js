@@ -75,7 +75,15 @@ const info = t => `<button type="button" class="info" aria-label="More about thi
 const domainOf = k => (DOMAINS.find(([, ks]) => ks.includes(k)) || ['Other'])[0];
 
 // form builders (data-p binds an input to a state path)
-const fmtFns = { score: v => `${v}`, hrs: v => `${v} hrs`, min: v => `${v} min`, w: v => (+v === 5 ? '5 · avg' : String(v)), pct: v => `${v > 0 ? '+' : ''}${v}%`, dh: v => `${v > 0 ? '+' : ''}${v} hrs` };
+// how much a priority matters, in words (weights 0–10)
+const wWord = v => (v = +v, v === 0 ? 'Not at all' : v <= 2 ? 'Barely' : v <= 4 ? 'A little' : v === 5 ? 'Average' : v <= 7 ? 'Quite a bit' : v <= 9 ? 'A lot' : 'Most');
+// priorities phrased as things people want, so "matters a lot" reads naturally (same factors as WLABEL)
+const PRIO = { income: 'Pay', hours: 'Not working more hours than you want', tired: 'Not being worn out after work', worry: 'Switching off from work',
+  family: 'Time for your partner, family and friends', cowork: 'Supportive coworkers', secure: 'Job security', growth: 'Variety and learning',
+  promo: 'Room to be promoted', control: 'Control over your work', flex: 'Setting your own hours', safety: 'Physical safety at work',
+  boss: 'A predictable schedule', wfh: 'Working from home', commute: 'A short commute', buytime: 'Paying to save time (cleaners, delivery)',
+  invest: 'Investments', kids: 'Children' };
+const fmtFns = { score: v => `${v}`, hrs: v => `${v} hrs`, min: v => `${v} min`, w: v => `<b>${v}</b> ${wWord(v)}`, pct: v => `${v > 0 ? '+' : ''}${v}%`, dh: v => `${v > 0 ? '+' : ''}${v} hrs` };
 function slider(p, label, lo, hi, { min = 1, max = 10, step = 1, f = 'score', tip = '', value } = {}) {
   const v = value ?? get(p);
   return `<div class="q"><div class="qh"><label for="${p}">${label}${tip ? ' ' + info(tip) : ''}</label><output class="val" id="o-${p}" data-f="${f}">${esc(fmtFns[f](v))}</output></div>
@@ -173,8 +181,10 @@ function stepHTML(id) {
       ${slider('you.interf', 'How much do these feelings get in the way of daily life?', 'Not at all', 'A lot')}
       <p class="care">If you’re struggling, talk to someone you trust or a professional. In the U.S. and Canada you can call or text 988.</p>`;
   const groups = DOMAINS.map(([d, ks]) => [d, ks.filter(k => M.WKEYS.includes(k))]).filter(([, ks]) => ks.length);
-  return `<h3>What matters to you?</h3><p class="intro">Start here, before the details of your life. A 5 counts a factor the way the average person in the research does. Turn it up to count it more, or down to 0 to leave it out. You can come back and change these any time.</p>
-      ${groups.map(([d, ks]) => `<p class="wgroup">${d}</p>${ks.map(k => `<div class="wrow"><label for="w.${k}">${WLABEL[k]}</label><input type="range" id="w.${k}" data-p="w.${k}" data-f="w" min="0" max="10" step="1" value="${S.w[k]}"><output id="o-w.${k}" data-f="w">${fmtFns.w(S.w[k])}</output></div>`).join('')}`).join('')}
+  return `<h3>What matters to you?</h3><p class="intro">Start here, before the details of your life. For each one, slide to show how much it matters to you.</p>
+      <div class="wkey" aria-hidden="true"><span><b>0</b> Doesn’t matter to me</span><span><b>5</b> Average</span><span><b>10</b> Matters a lot</span></div>
+      <p class="help wkey-note">5 is how much it matters to the average person in the research. 0 leaves it out of your score; 10 counts it twice as much.</p>
+      ${groups.map(([d, ks]) => `<p class="wgroup">${d}</p>${ks.map(k => `<div class="wrow"><label for="w.${k}">${PRIO[k]}</label><div class="wslide"><input type="range" id="w.${k}" data-p="w.${k}" data-f="w" min="0" max="10" step="1" value="${S.w[k]}" aria-valuetext="${S.w[k]}, ${wWord(S.w[k])}"><div class="ends"><span>Doesn’t matter</span><span>Matters a lot</span></div></div><output id="o-w.${k}" data-f="w">${fmtFns.w(S.w[k])}</output></div>`).join('')}`).join('')}
       <p class="help">Having a job, a partner, money worries, mental health and physical health aren’t weighted: the research finds they matter for everyone.</p>
       <button class="btn small ghost" type="button" id="resetW">Reset to the research average</button>`;
 }
@@ -470,7 +480,7 @@ function renderCareerOut() {
       .sort((p, q) => Math.abs(p.t - S.w[p.k]) - Math.abs(q.t - S.w[q.k])).slice(0, 4);
     $('#carFlip').innerHTML = flips.length ? flips.map(f => {
       const up = f.t > S.w[f.k];
-      return `<p>If <b>${WLABEL[f.k].toLowerCase()}</b> mattered ${up ? 'more than' : 'less than'} <b>${f.t.toFixed(1)}/10</b> to you (now ${S.w[f.k]}), <b>${esc(B.name)}</b> would come out ahead.</p>`;
+      return `<p>If <b>${PRIO[f.k].toLowerCase()}</b> mattered ${up ? 'more than' : 'less than'} <b>${f.t.toFixed(1)}/10</b> to you (now ${S.w[f.k]}), <b>${esc(B.name)}</b> would come out ahead.</p>`;
     }).join('') : '<p>No single priority between 0 and 10 flips the order. The gap comes from several factors at once, or from parts of life that aren’t weighted.</p>';
   }
   $('#carMoney').innerHTML = `<table><thead><tr><th>Career</th><th>City</th><th class="num">Pay</th><th class="num">Taxes</th><th class="num">Take-home / mo</th><th class="num">Rent / mo</th><th class="num">Other / mo</th><th class="num">Left / mo</th><th class="num">Take-home, U.S. prices ${info('Take-home ÷ the city’s price level (BEA Regional Price Parity, 2024), or converted at purchasing-power parity for Canada. Shown in U.S. dollars.')}</th></tr></thead><tbody>
@@ -567,7 +577,8 @@ document.addEventListener('input', e => {
     const p = t.dataset.p, v = readInput(t);
     if (p.startsWith('wi.')) { S.wi[p.slice(3)] = v; save(); }
     else set(p, v);
-    const o = document.getElementById('o-' + p); if (o) o.textContent = fmtFns[t.dataset.f || 'score'](v);
+    const o = document.getElementById('o-' + p); if (o) o[t.dataset.f === 'w' ? 'innerHTML' : 'textContent'] = fmtFns[t.dataset.f || 'score'](v);
+    if (t.dataset.f === 'w') t.setAttribute('aria-valuetext', `${v}, ${wWord(v)}`);
     if (t.dataset.struct) return; // handled on change
     if (p === 'you.wander' || p === 'you.lift') { renderMoodLight(); return; }
     if (p === 'you.pay') { const est = $('#stepPanel .est b'); if (est) est.textContent = mny(liv(S.you).tax.monthly, S.you); }

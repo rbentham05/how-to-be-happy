@@ -123,7 +123,10 @@
         <article class="card sc-trade"><p class="eyebrow">Trade-offs you’re making</p><div id="stTrade"></div></article>
         <article class="card sc-prio"><p class="eyebrow">What your priorities change</p><div id="stPrio"></div></article>
       </div>
+      <div class="rhead mt"><h3>Part by part</h3><p class="m">Open each one to see what lifts it and what pulls it down.</p></div>
+      <div id="domains" class="domains"></div>
       <article class="card money-card"><p class="eyebrow">Your month, in money</p><div id="moneyCard"></div></article>
+      <article class="card free-card" id="freeCard"></article>
 
       <details class="card disclose" id="fullBreak">
         <summary><span><b>The full breakdown</b><span class="m">Every factor, every idea, and how your score compares</span></span><span class="chev" aria-hidden="true"></span></summary>
@@ -140,10 +143,7 @@
           <p class="note" id="histNote"></p>
         </div>
       </details>
-      <details class="card disclose" id="freeTime">
-        <summary><span><b>Your free time</b><span class="m">How your hours outside work feel, measured separately</span></span><span class="chev" aria-hidden="true"></span></summary>
-        <div class="dbody"><p class="sub">How much what you do lifts your mood in the moment, on a 0–100 scale (Bryson and MacKerron 2017). Feeling happy right now is different from being satisfied with your life, so this isn’t added to your score.</p><div id="moodBox"></div></div>
-      </details>
+
     </section>
   </div></div>
   <a class="pill" href="#scoreCard" id="pill"><span><svg class="smiley tiny" viewBox="-56 -56 112 112" aria-hidden="true"><circle class="sf" r="50"/><g class="eyes"><ellipse cx="-17" cy="-12" rx="5.5" ry="7.5"/><ellipse cx="17" cy="-12" rx="5.5" ry="7.5"/></g><path class="mouth" d="M-23,10Q0,40 23,10"/></svg> Your score</span><b id="pillScore">–</b></a>
@@ -194,6 +194,18 @@
     </header>
 
     <div id="c-year">
+      <div class="optsbox first">
+        <div class="rhead opts-head"><h3>1. Add your options</h3><p class="m">Up to four. Open a card to set its city, pay, hours and what the job is like.</p></div>
+        <form class="addown" id="addOwn" autocomplete="off">
+          <label for="ownName" class="sr">Name your own option</label>
+          <input id="ownName" type="text" maxlength="40" placeholder="Add your own: law school, a startup, a gap year…">
+          <button class="btn primary small" type="submit">Add</button>
+        </form>
+        <p class="m chips-lead">Or start from an example:</p>
+        <div class="chips" id="carAdd" role="group" aria-label="Add an example career"></div>
+        <div class="car-cards" id="carCards"></div>
+      </div>
+      <div class="rhead mt"><h3>2. How they compare</h3></div>
       <div class="car-res" id="carRes"></div>
       <div class="two">
         <section class="card"><h3>What drives the difference</h3><p class="sub" id="carDiffSub"></p><div id="carDiff" class="chart-host"></div></section>
@@ -207,11 +219,6 @@
         <summary><span><b>Every factor, side by side</b><span class="m">Points each factor adds or takes away in each option</span></span><span class="chev" aria-hidden="true"></span></summary>
         <div class="dbody"><div id="carTable" class="tablewrap"></div></div>
       </details>
-      <div class="optsbox">
-        <div class="rhead opts-head"><h3>Your options</h3><p class="m">Open a card to change its city, pay, hours or conditions.</p></div>
-        <div class="chips" id="carAdd" role="group" aria-label="Add a career"></div>
-        <div class="car-cards" id="carCards"></div>
-      </div>
     </div>
 
     <div id="c-life" hidden>

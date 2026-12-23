@@ -46,7 +46,7 @@ with sync_playwright() as p:
     if abs(float(pg.evaluate("document.getElementById('scoreCard').dataset.v")) - 7.0588) > 0.01: fails.append('default score not 7.06')
 
     # every step, every slider to min and max, every select option, every checkbox
-    for step in range(5):
+    for step in range(6):
         pg.click(f'[data-step="{step}"]'); pg.wait_for_timeout(150)
         for d in pg.query_selector_all('#stepPanel details'): d.evaluate('e => e.open = true')
         n = len(pg.query_selector_all('#stepPanel input[type=range]'))
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelectorAll('#stepPanel details').forEach(d => d.open = true)")
     pg.uncheck('#adjust'); pg.wait_for_timeout(100)
     # mood: add every activity
-    pg.evaluate("document.getElementById('freeTime').open = true"); pg.wait_for_timeout(100)
+    pg.click('[data-step="5"]'); pg.wait_for_timeout(200)
     while pg.query_selector('#addAct'):
         opts = pg.eval_on_selector_all('#addAct option', 'os => os.map(o => o.value).filter(Boolean)')
         if not opts: break
@@ -137,11 +137,12 @@ with sync_playwright() as p:
     pg.goto(URL + '#/careers'); pg.wait_for_timeout(500)
     checks += 1
     if pg.is_hidden('#c-year'): fails.append('#/careers alias did not open This year')
-    for key in ['mc']:
-        pg.click(f'[data-add="{key}"]'); pg.wait_for_timeout(100)
+    pg.fill('#ownName', 'Law school'); pg.click('#addOwn button'); pg.wait_for_timeout(200)
+    checks += 1
+    if 'Law school' not in pg.inner_text('#carRes'): fails.append('could not add a named option')
     checks += 1
     if len(pg.query_selector_all('.cres')) != 4: fails.append('could not reach 4 careers')
-    if not pg.query_selector('[data-add="custom"][disabled]'): fails.append('add buttons not disabled at 4')
+    if not pg.query_selector('[data-add="mc"][disabled]') or not pg.query_selector('#ownName[disabled]'): fails.append('add controls not disabled at 4')
     for d in pg.query_selector_all('#carCards details'): d.evaluate('e => e.open = true')
     rs = pg.query_selector_all('#carCards input[type=range]')
     for i in range(0, len(rs), 3):
@@ -210,6 +211,12 @@ with sync_playwright() as p:
         pg.goto(URL + '#/' + v); pg.wait_for_timeout(500); checks += 1
         sw = pg.evaluate('document.documentElement.scrollWidth')
         if sw > 376: fails.append(f'{v or "home"}: page {sw}px wide at 375px')
+
+    # part-by-part breakdown and free-time card on the model page
+    pg.set_viewport_size({'width': 1360, 'height': 900})
+    pg.goto(URL + '#/model'); pg.wait_for_timeout(500); checks += 2
+    if len(pg.query_selector_all('#domains details')) != 4: fails.append('part-by-part breakdown missing')
+    if not pg.query_selector('#freeCard .eyebrow'): fails.append('free-time card missing')
 
     if errors: fails.append('JS errors: ' + '; '.join(errors[:5]))
     b.close()

@@ -114,7 +114,7 @@ export const CAREER_PRESETS = {
   mc: job({ name: 'Management consulting', pay: 110000, city: 'bos', hours: 60, tired: 7, worry: 6, family: 6, cowork: 8, secure: 6, boss: 5, wfh: 3, growth: 8, promo: 7, control: 4, flex: 3, prestige: 7 }),
   tech: job({ name: 'Technology', pay: 150000, city: 'sf', hours: 48, tired: 5, worry: 4, family: 4, cowork: 7, secure: 5, boss: 2, wfh: 7, growth: 7, promo: 6, control: 6, flex: 6, prestige: 6 }),
   ent: job({ name: 'Entrepreneurship', pay: 60000, city: 'nyc', hours: 65, tired: 7, worry: 9, family: 6, cowork: 5, secure: 2, boss: 1, wfh: 7, growth: 10, promo: 3, control: 10, flex: 9, commute: 10, prestige: 6 }),
-  custom: job({ name: 'Custom career' }),
+  custom: job({ name: 'Your own option' }),
 };
 
 export const DEFAULT_YOU = Object.assign(job({ pay: 110000, hours: 70, tired: 8, worry: 7, family: 5, cowork: 8, secure: 6, boss: 7, wfh: 2, commute: 25,

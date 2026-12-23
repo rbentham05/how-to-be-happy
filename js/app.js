@@ -137,7 +137,7 @@ function renderHome() {
 // ---------------- model ----------------
 const STEPS = [
   { id: 'weights', title: 'Priorities' }, { id: 'work', title: 'Work' }, { id: 'money', title: 'Money' },
-  { id: 'people', title: 'People' }, { id: 'health', title: 'Health' }];
+  { id: 'people', title: 'Relationships' }, { id: 'health', title: 'Health' }, { id: 'free', title: 'Free time' }];
 const stepOf = id => STEPS.findIndex(s => s.id === id);
 function stepHTML(id) {
   const y = S.you;
@@ -169,7 +169,7 @@ function stepHTML(id) {
         ${tog('adjust', 'Adjust pay for local prices', 'Off unless you turn it on. On: pay is restated in U.S.-average prices, so $100,000 in New York counts for less than $100,000 in Houston. This is a modelling choice; the studies don’t estimate it. It changes scores.')}
       </details>`;
   }
-  if (id === 'people') return `<h3>Your people</h3><p class="intro">There’s no right answer here.</p>
+  if (id === 'people') return `<h3>Your relationships</h3><p class="intro">There’s no right answer here.</p>
       ${sel('you.partner', 'Relationship', PARTNER_OPTS, 'Being married adds about 0.3 points on average, and about twice that when your partner is also your best friend (Stutzer and Frey 2006; Grover and Helliwell 2014). Part of that is because happier people are more likely to marry.')}
       ${COUPLED.includes(y.partner) ? slider('you.bf', 'Is your partner your best friend?', 'Not really', 'Completely') : ''}
       ${sel('you.kids', 'Kids', KID_OPTS, 'Life satisfaction tends to rise in the year before and around a first birth, then settle back close to where it was (Myrskylä and Margolis 2014).')}
@@ -181,6 +181,7 @@ function stepHTML(id) {
       ${slider('you.sad', 'How often do you feel down or hopeless?', 'Never', 'Nearly always')}
       ${slider('you.interf', 'How much do these feelings get in the way of daily life?', 'Not at all', 'A lot')}
       <p class="care">If things feel heavy, talk to someone you trust or a professional. In the U.S. and Canada, you can call or text 988 any time.</p>`;
+  if (id === 'free') return `<h3>Your free time</h3><p class="intro">Last one, and it’s optional. Tick what you do outside work and roughly how many hours a week. This is measured separately: it shows how your free time feels in the moment, and isn’t added to your score.</p><div id="moodBox"></div>`;
   const MAIN = ['income', 'hours', 'tired', 'family', 'commute', 'cowork'];
   const row = k => `<div class="wrow"><label for="w.${k}">${PRIO[k]}</label><div class="wslide"><input type="range" id="w.${k}" data-p="w.${k}" data-f="w" min="0" max="10" step="1" value="${S.w[k]}" aria-valuetext="${S.w[k]}, ${wWord(S.w[k])}"><div class="ends"><span>Doesn’t matter</span><span>Matters a lot</span></div></div><output id="o-w.${k}" data-f="w">${fmtFns.w(S.w[k])}</output></div>`;
   const rest = M.WKEYS.filter(k => !MAIN.includes(k));
@@ -207,6 +208,7 @@ function renderSteps() {
   const p = $('#stepPanel');
   p.innerHTML = `<p class="stepno">Step ${S.step + 1} of ${n}</p>` + stepHTML(STEPS[S.step].id);
   p.setAttribute('aria-labelledby', 'tab-' + STEPS[S.step].id);
+  if (STEPS[S.step].id === 'free') renderMood();
   p.querySelectorAll('input[type=range]').forEach(pctFill);
   if (stepDir && !reduceMotion()) { p.classList.remove('in-l', 'in-r'); void p.offsetWidth; p.classList.add(stepDir > 0 ? 'in-r' : 'in-l'); }
   stepDir = 0;
@@ -290,7 +292,8 @@ function renderModelOutputs() {
 
   $('#moneyCard').innerHTML = moneyHTML(y, liv(y));
   if (!$('#fullBreak').open) $('#fullBreak').dataset.stale = '1'; else renderBreakdown(r, lv);
-  if ($('#freeTime').open) renderMood();
+  renderDomains(r);
+  renderFreeCard();
 }
 function renderBreakdown(r = yScore(), lv = levers(S.you, S.w)) {
   $('#fullBreak').dataset.stale = '';
@@ -437,7 +440,8 @@ function renderCompare() {
 }
 function renderCareers() {
   const n = S.careers.length;
-  $('#carAdd').innerHTML = Object.entries(CAREER_PRESETS).map(([k, p]) => `<button type="button" class="chip" data-add="${k}" ${n >= 4 ? 'disabled' : ''}>+ ${p.name}</button>`).join('') + (n >= 4 ? '<span class="m" style="align-self:center">Up to four at a time.</span>' : '');
+  $('#carAdd').innerHTML = Object.entries(CAREER_PRESETS).filter(([k]) => k !== 'custom').map(([k, p]) => `<button type="button" class="chip" data-add="${k}" ${n >= 4 ? 'disabled' : ''}>+ ${p.name}</button>`).join('') + (n >= 4 ? '<span class="m" style="align-self:center">That’s four. Remove one to add another.</span>' : '');
+  $('#addOwn').querySelectorAll('input,button').forEach(x => { x.disabled = n >= 4; });
   $('#carCards').innerHTML = S.careers.map((j, i) => `<details class="ccard" style="--c:${COLORS[j.color]}" ${S.openCard === i ? 'open' : ''} data-card="${i}">
     <summary><span class="swatch"></span><b>${esc(j.name)}</b><span class="m">${esc(T.city(j.city).name)} · ${mny(+j.pay, j)} · ${j.hours} hrs</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="ccbody">
@@ -617,7 +621,28 @@ function refreshCostFields(i) { // keep estimate fields in step with pay without
   const j = S.careers[i], L = liv(j);
   for (const k of ['take', 'rent', 'other']) { const f = document.getElementById(`c${i}${k}`); if (f && j[k + 'Auto'] && document.activeElement !== f) f.value = Math.round(L[k]); }
 }
-function renderMoodLight() { const m = M.moodScore(S.you, ACTS); const n = document.querySelector('#moodBox .mood .n'); if (n) n.textContent = fmt(m.total); }
+function renderMoodLight() { const m = M.moodScore(S.you, ACTS); const n = document.querySelector('#moodBox .mood .n'); if (n) n.textContent = fmt(m.total); renderFreeCard(); }
+function renderFreeCard() {
+  const m = M.moodScore(S.you, ACTS), on = ACTS.filter(a => S.you.acts[a.key]?.on).length;
+  $('#freeCard').innerHTML = `<p class="eyebrow">Your free time</p>${on ? `<p class="free-n"><b>${fmt(m.total)}</b> <span class="m">points of happiness in a typical waking hour, on a 0–100 scale</span></p><p class="m">Measured separately from your score (Bryson and MacKerron 2017). <button type="button" class="linkbtn" data-step="${stepOf('free')}" data-go>Change your free time</button></p>` : `<p class="m">You haven’t added any free time yet. <button type="button" class="linkbtn" data-step="${stepOf('free')}" data-go>Add it in the last step</button> to see how your hours outside work feel.</p>`}`;
+}
+// the score, part by part: subtotal for each part of life, with what lifts it and what pulls it down
+const DOMAIN_LABEL = { Work: 'Work', Money: 'Money', Relationships: 'Relationships', Health: 'Health' };
+function renderDomains(r) {
+  const open = new Set([...document.querySelectorAll('#domains details[open]')].map(d => d.dataset.dom));
+  $('#domains').innerHTML = DOMAINS.map(([d, keys]) => {
+    const items = keys.map(k => [k, r.c[k] || 0]).filter(([, v]) => Math.abs(v) >= 0.005);
+    const tot = items.reduce((a, [, v]) => a + v, 0);
+    const up = items.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), dn = items.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]);
+    const li = ([k, v]) => `<li><span>${esc(NAMES[k])}</span><b>${fmt(v)}</b></li>`;
+    return `<details class="card dom d-${d === 'Relationships' ? 'people' : d.toLowerCase()}" data-dom="${d}" ${open.has(d) ? 'open' : ''}>
+      <summary><span class="dot"></span><span class="dname">${DOMAIN_LABEL[d]}</span><span class="dtot ${tot > 0.004 ? 'up' : tot < -0.004 ? 'dn' : ''}">${Math.abs(tot) < 0.005 ? 'no effect' : fmt(tot)}</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="dbody"><div class="ud">
+        <div><p class="udh">Lifting it</p>${up.length ? `<ul>${up.map(li).join('')}</ul>` : '<p class="m">Nothing here right now.</p>'}</div>
+        <div><p class="udh">Pulling it down</p>${dn.length ? `<ul>${dn.map(li).join('')}</ul>` : '<p class="m">Nothing here right now.</p>'}</div>
+      </div></div></details>`;
+  }).join('');
+}
 function syncPresetChips() { document.querySelectorAll('[data-preset]').forEach(b => { const p = PRESETS.find(x => x.id === b.dataset.preset); b.setAttribute('aria-pressed', Object.entries(p.set(S.you)).every(([k, v]) => S.wi[k] === v)); }); }
 
 document.addEventListener('change', e => {
@@ -649,7 +674,6 @@ document.addEventListener('change', e => {
 document.addEventListener('toggle', e => {
   const d = e.target;
   if (d.id === 'fullBreak' && d.open) renderBreakdown();
-  if (d.id === 'freeTime' && d.open) renderMood();
   if (d.dataset.card != null) { if (d.open) S.openCard = +d.dataset.card; else if (S.openCard === +d.dataset.card) S.openCard = null; }
 }, true);
 
@@ -708,6 +732,17 @@ document.addEventListener('pointerout', e => { if (tipFor(e.target)) hideTip(); 
 document.addEventListener('focusin', e => { if (e.target.classList?.contains('info')) { const r = e.target.getBoundingClientRect(); showTip(esc(e.target.dataset.tip), r.left + r.width / 2, r.top); } });
 document.addEventListener('focusout', e => { if (e.target.classList?.contains('info')) hideTip(); });
 addEventListener('scroll', hideTip, { passive: true });
+
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'addOwn') return;
+  e.preventDefault();
+  const name = $('#ownName').value.trim();
+  if (!name || S.careers.length >= 4) { $('#ownName').focus(); return; }
+  const used = S.careers.map(c => c.color), color = [0, 1, 2, 3].find(c => !used.includes(c));
+  S.careers.push({ ...clone(CAREER_PRESETS.custom), name, preset: 'custom', color, city: S.you.city });
+  S.openCard = S.careers.length - 1; save(); $('#ownName').value = ''; renderCareers();
+  document.querySelector(`[data-card="${S.openCard}"]`)?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+});
 
 async function share(btn) {
   const r = yScore(), lv = levers(S.you, S.w)[0];

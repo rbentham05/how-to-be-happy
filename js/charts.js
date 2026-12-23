@@ -221,7 +221,7 @@ export function faceSVG(score = 7, cls = '') {
 export const DOMAINS = [
   ['Work', ['job', 'hours', 'tired', 'worry', 'family', 'cowork', 'secure', 'boss', 'wfh', 'commute', 'growth', 'promo', 'control', 'flex', 'safety']],
   ['Money', ['income', 'cushion', 'invest', 'buytime']],
-  ['People', ['partner', 'kids']],
+  ['Relationships', ['partner', 'kids']],
   ['Health', ['mental', 'health']],
 ];
 export function bloom(host, c, { names = {}, score = null, size = 400 } = {}) {
@@ -237,7 +237,7 @@ export function bloom(host, c, { names = {}, score = null, size = 400 } = {}) {
     const bars = {};
     let a = -Math.PI / 2 + step * gap / 2;
     DOMAINS.forEach(([dname, keys]) => {
-      const a0 = a, dc = dname.toLowerCase();
+      const a0 = a, dc = ({ Relationships: 'people' })[dname] || dname.toLowerCase();
       const arcG = el('g', {}, s);
       keys.forEach(k => {
         const ang = a + step / 2;

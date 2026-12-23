@@ -142,51 +142,56 @@ const stepOf = id => STEPS.findIndex(s => s.id === id);
 function stepHTML(id) {
   const y = S.you;
   if (id === 'work') {
-    const core = JOBQ.slice(0, 3), more = JOBQ.slice(3);
-    return `<h3>Your work</h3><p class="intro">Answer for your current or next job.</p>
-      ${tog('you.unemp', 'I’m not working right now', 'Unemployment is one of the largest effects in the research, about −1.01 points (Stutzer and Frey 2006), and people don’t adapt to it (Clark et al. 2008).')}
+    const core = JOBQ.filter(q => ['tired', 'family'].includes(q[0])), more = JOBQ.filter(q => !core.includes(q));
+    return `<h3>Your work</h3><p class="intro">Your job now, or the one you’re about to start.</p>
+      ${tog('you.unemp', 'I’m not working right now', 'Being out of work is one of the hardest things on life satisfaction in the research (about −1.01 points), and it tends to last until people find work again (Stutzer and Frey 2006; Clark et al. 2008). It reflects the situation, not the person.')}
       ${y.unemp ? '' : `
-      ${moneyIn('you.pay', 'Pay before tax, per year', { curr: cur(y), tip: 'Pay works in percentages: a 10% raise counts the same at any salary. Use household income if you share costs with a partner.' + (cur(y) === 'CAD' ? ' Canadian pay is converted to U.S. dollars for the model.' : '') })}
+      ${moneyIn('you.pay', 'Pay before tax, per year', { curr: cur(y), tip: 'What counts is the percentage: a 10% raise moves the score the same amount at any salary. The research uses household income, so if you share finances with a partner, enter what you earn together.' + (cur(y) === 'CAD' ? ' Canadian dollars are converted to U.S. dollars for the score.' : '') })}
       <div class="grid2">${slider('you.hours', 'Hours you work a week', '0', '100', { min: 0, max: 100, f: 'hrs' })}
-      ${slider('you.want', 'Hours you’d like to work', '0', '100', { min: 0, max: 100, f: 'hrs', tip: 'The research finds hours alone don’t matter; working more than you want does (Wooden, Warren and Drago 2009).' })}</div>
+      ${slider('you.want', 'Hours you’d like to work', '0', '100', { min: 0, max: 100, f: 'hrs', tip: 'The research finds the number of hours doesn’t matter much on its own. What matters is working more than you’d like (Wooden, Warren and Drago 2009).' })}</div>
       ${slider('you.commute', 'Commute, one way', '0 min', '2 hours', { min: 0, max: 120, step: 5, f: 'min' })}
       ${core.map(([k, q, lo, hi]) => slider('you.' + k, q, lo, hi)).join('')}
-      <details class="more"><summary>More about the job <span class="m">optional</span></summary>${more.map(([k, q, lo, hi]) => slider('you.' + k, q, lo, hi)).join('')}</details>`}`;
+      <details class="more"><summary>More about the job <span class="m">optional · starts at typical answers</span></summary>${more.map(([k, q, lo, hi]) => slider('you.' + k, q, lo, hi)).join('')}</details>`}`;
   }
   if (id === 'money') {
     const L = liv(y);
-    return `<h3>Your money</h3><p class="intro">Where you live sets the estimated taxes and rent. The score itself uses your pay and your money worries.</p>
-      <div class="q"><label class="qlab" for="youCity">Where you live, or will ${info('Taxes are 2026 estimates for a single person with wage income only. Rent is a typical 2-bedroom in that city. See Method for sources.')}</label>${citySel('youCity', 'data-p="you.city" data-struct', y.city)}
+    return `<h3>Your money</h3><p class="intro">Your city sets the estimated taxes and rent. Your score uses your pay and how you feel about money.</p>
+      <div class="q"><label class="qlab" for="youCity">Where you live, or will live ${info('Taxes are 2026 estimates for one person whose income is wages. Rent is half a typical 2-bedroom. Sources are on the Method page.')}</label>${citySel('youCity', 'data-p="you.city" data-struct', y.city)}
       <p class="est">About <b>${mny(L.tax.monthly, y)}</b> a month after tax <span class="badge">estimate</span></p></div>
-      ${slider('you.stress', 'How stressed are you about money?', 'Not at all', 'Very', { tip: 'Cash on hand predicts life satisfaction better than income does, because it takes away money worries (Ruberton et al. 2016).' })}
-      ${moneyIn('you.cash', 'Cash in the bank', { curr: cur(y), tip: 'Checking and savings. Used for the “surprise $500 bill” check and, when comparing careers, for how a year of savings changes your money worries.' })}
+      ${slider('you.stress', 'How stressed do you feel about money?', 'Not at all', 'Very', { tip: 'Having cash on hand predicts life satisfaction better than income does, mostly because it eases money worries (Ruberton et al. 2016).' })}
+      ${moneyIn('you.cash', 'Cash in the bank', { curr: cur(y), tip: 'Checking and savings. Used for the “surprise $500 bill” check, and when comparing careers, to see how a year of saving would change your money worries.' })}
       <details class="more"><summary>Rent, costs and investments <span class="m">optional</span></summary>
-        ${tog('you.share', 'Share a 2-bedroom with a partner or roommate', 'Halves the typical 2-bedroom rent. Turn off to pay all of it.')}
+        ${tog('you.share', 'I share a 2-bedroom with a partner or roommate', 'On: you pay half of a typical 2-bedroom. Off: you pay all of it.')}
         ${costIn('you', 'rent', 'Your rent per month', y)}
-        ${costIn('you', 'other', 'Other living costs per month', y, 'A placeholder, not data: US$1,800 a month at U.S.-average prices (about C$2,100 in Canada). Replace it with your own number.')}
+        ${costIn('you', 'other', 'Everything else per month', y, 'Food, transport, bills, fun. This starts at a placeholder (US$1,800, or about C$2,100), not data, so replace it with your own number.')}
         ${moneyIn('you.invest', 'Investments, not counting retirement accounts', { curr: cur(y) })}
-        ${slider('you.buytime', 'How much do you pay for things that save time? Cleaners, takeout, delivery.', 'Never', 'All the time')}
-        ${tog('adjust', 'Adjust pay for local prices', 'Off by default. When on, the model reads pay in U.S.-average prices: pay ÷ the city’s price level (BEA Regional Price Parity), or converted at purchasing-power parity for Canada. This changes scores; the research estimates themselves don’t include it.')}
+        ${slider('you.buytime', 'How often do you pay to save time? Cleaners, takeout, delivery.', 'Never', 'All the time')}
+        ${tog('adjust', 'Adjust pay for local prices', 'Off unless you turn it on. On: pay is restated in U.S.-average prices, so $100,000 in New York counts for less than $100,000 in Houston. This is a modelling choice; the studies don’t estimate it. It changes scores.')}
       </details>`;
   }
-  if (id === 'people') return `<h3>Your people</h3><p class="intro">Relationships are one of the steadiest parts of life satisfaction.</p>
-      ${sel('you.partner', 'Relationship', PARTNER_OPTS, 'Marriage adds about 0.3 points, and almost twice as much when your partner is your best friend (Stutzer and Frey 2006; Grover and Helliwell 2014).')}
+  if (id === 'people') return `<h3>Your people</h3><p class="intro">There’s no right answer here.</p>
+      ${sel('you.partner', 'Relationship', PARTNER_OPTS, 'Being married adds about 0.3 points on average, and about twice that when your partner is also your best friend (Stutzer and Frey 2006; Grover and Helliwell 2014). Part of that is because happier people are more likely to marry.')}
       ${COUPLED.includes(y.partner) ? slider('you.bf', 'Is your partner your best friend?', 'Not really', 'Completely') : ''}
-      ${slider('you.friends', 'How connected do you feel to friends and family?', 'Not at all', 'Very', { tip: 'Used for the “your people” check. The studies here don’t give friendship its own life-satisfaction number; time with friends shows up in your free-time mood instead.' })}
-      ${sel('you.kids', 'Your first child', KID_OPTS, 'Life satisfaction rises before and around a first birth, then returns close to where it was (Myrskylä and Margolis 2014).')}`;
-  if (id === 'health') return `<h3>Your mental and physical health</h3><p class="intro">Answer however feels right. Nothing leaves this device.</p>
+      ${sel('you.kids', 'Kids', KID_OPTS, 'Life satisfaction tends to rise in the year before and around a first birth, then settle back close to where it was (Myrskylä and Margolis 2014).')}
+      <details class="more"><summary>Friends and family <span class="m">optional</span></summary>
+      ${slider('you.friends', 'How connected do you feel to friends and family?', 'Not at all', 'Very', { tip: 'This doesn’t change your score: the studies here don’t give friendship its own life-satisfaction number. It feeds the “your people” check, and time with friends shows up in Your free time.' })}</details>`;
+  if (id === 'health') return `<h3>Your health</h3><p class="intro">Answer however feels right. This stays on your device.</p>
       ${sel('you.health', 'Any long-term health condition or disability?', HEALTH_OPTS)}
-      ${slider('you.anx', 'How often do you feel anxious or on edge?', 'Never', 'Nearly always', { tip: 'Diagnosed mental illness explains more of the difference in life satisfaction between people than income does (Clark et al. 2017). Your answers set how much of that effect applies; it never exceeds the study’s −0.91.' })}
+      ${slider('you.anx', 'How often do you feel anxious or on edge?', 'Never', 'Nearly always', { tip: 'In the research, diagnosed depression or anxiety explains more of the differences in life satisfaction between people than income does (Clark et al. 2017). Your three answers set how much of that effect applies, up to the study’s −0.91.' })}
       ${slider('you.sad', 'How often do you feel down or hopeless?', 'Never', 'Nearly always')}
       ${slider('you.interf', 'How much do these feelings get in the way of daily life?', 'Not at all', 'A lot')}
-      <p class="care">If you’re struggling, talk to someone you trust or a professional. In the U.S. and Canada you can call or text 988.</p>`;
-  const groups = DOMAINS.map(([d, ks]) => [d, ks.filter(k => M.WKEYS.includes(k))]).filter(([, ks]) => ks.length);
-  return `<h3>What matters to you?</h3><p class="intro">Start here, before the details of your life. For each one, slide to show how much it matters to you.</p>
+      <p class="care">If things feel heavy, talk to someone you trust or a professional. In the U.S. and Canada, you can call or text 988 any time.</p>`;
+  const MAIN = ['income', 'hours', 'tired', 'family', 'commute', 'cowork'];
+  const row = k => `<div class="wrow"><label for="w.${k}">${PRIO[k]}</label><div class="wslide"><input type="range" id="w.${k}" data-p="w.${k}" data-f="w" min="0" max="10" step="1" value="${S.w[k]}" aria-valuetext="${S.w[k]}, ${wWord(S.w[k])}"><div class="ends"><span>Doesn’t matter</span><span>Matters a lot</span></div></div><output id="o-w.${k}" data-f="w">${fmtFns.w(S.w[k])}</output></div>`;
+  const rest = M.WKEYS.filter(k => !MAIN.includes(k));
+  const changed = rest.filter(k => +S.w[k] !== 5).length;
+  return `<h3>What matters to you?</h3><p class="intro">Everyone’s different. Before the details of your life, tell the model what you care about.</p>
       <div class="wkey" aria-hidden="true"><span><b>0</b> Doesn’t matter to me</span><span><b>5</b> Average</span><span><b>10</b> Matters a lot</span></div>
       <p class="help wkey-note">5 is how much it matters to the average person in the research. 0 leaves it out of your score; 10 counts it twice as much.</p>
-      ${groups.map(([d, ks]) => `<p class="wgroup">${d}</p>${ks.map(k => `<div class="wrow"><label for="w.${k}">${PRIO[k]}</label><div class="wslide"><input type="range" id="w.${k}" data-p="w.${k}" data-f="w" min="0" max="10" step="1" value="${S.w[k]}" aria-valuetext="${S.w[k]}, ${wWord(S.w[k])}"><div class="ends"><span>Doesn’t matter</span><span>Matters a lot</span></div></div><output id="o-w.${k}" data-f="w">${fmtFns.w(S.w[k])}</output></div>`).join('')}`).join('')}
-      <p class="help">Having a job, a partner, money worries, mental health and physical health aren’t weighted: the research finds they matter for everyone.</p>
-      <button class="btn small ghost" type="button" id="resetW">Reset to the research average</button>`;
+      ${MAIN.map(row).join('')}
+      <details class="more" ${changed ? 'open' : ''}><summary>More priorities <span class="m">${rest.length} more · all start at 5</span></summary>${rest.map(row).join('')}</details>
+      <p class="help">A job, a partner, money worries and your mental and physical health aren’t on this list. The research finds they matter for nearly everyone, so they always count.</p>
+      <button class="btn small ghost" type="button" id="resetW">Reset to average</button>`;
 }
 function costIn(who, k, label, j, tip = '') {
   const auto = j[k + 'Auto'], L = liv(j);
@@ -214,18 +219,18 @@ function levers(y, w) {
   const base = yScore(y, w).raw, out = [];
   const tryL = (label, mod) => { const y2 = { ...y, ...mod }; const d = yScore(y2, w).raw - base; if (d > 0.004) out.push({ label, d }); };
   if (!y.unemp) {
-    if (+y.hours > +y.want && +y.hours >= 35) tryL(`Work the ${y.want} hours you want`, { hours: +y.want });
+    if (+y.hours > +y.want && +y.hours >= 35) tryL(`Working the ${y.want} hours you’d like`, { hours: +y.want });
     tryL('A 10% raise', { pay: +y.pay * 1.1 });
-    if (+y.commute > 0) tryL(`A commute ${Math.min(15, +y.commute)} min shorter each way`, { commute: Math.max(0, +y.commute - 15) });
+    if (+y.commute > 0) tryL(`A commute ${Math.min(15, +y.commute)} minutes shorter each way`, { commute: Math.max(0, +y.commute - 15) });
     [['tired', 'Feeling less tired after work'], ['family', 'Work taking less time from your people'], ['worry', 'Worrying less about work'], ['boss', 'Fewer last-minute schedule changes'], ['safety', 'Less physical risk']]
       .forEach(([k, l]) => tryL(l, { [k]: Math.max(1, +y[k] - 2) }));
-    [['cowork', 'More supportive coworkers'], ['secure', 'More job security'], ['growth', 'More variety and learning'], ['promo', 'Better promotion chances'], ['control', 'More control over your work'], ['wfh', 'More working from home']]
+    [['cowork', 'More supportive coworkers'], ['secure', 'More job security'], ['growth', 'More variety and learning'], ['promo', 'Better chances of promotion'], ['control', 'More say in how you work'], ['wfh', 'More working from home']]
       .forEach(([k, l]) => tryL(l, { [k]: Math.min(10, +y[k] + 2) }));
   } else tryL('Finding work', { unemp: false });
   tryL('Less stress about money', { stress: Math.max(1, +y.stress - 2) });
-  tryL('More paid-for help (cleaner, delivery)', { buytime: Math.min(10, +y.buytime + 2) });
+  tryL('Paying for a little help (cleaning, delivery)', { buytime: Math.min(10, +y.buytime + 2) });
   if (COUPLED.includes(y.partner)) tryL('Feeling closer to your partner', { bf: Math.min(10, +y.bf + 2) });
-  if (M.strain(y) > 0) tryL('Anxiety and low mood easing a little', { anx: Math.max(1, +y.anx - 2), sad: Math.max(1, +y.sad - 2), interf: Math.max(1, +y.interf - 2) });
+  if (M.strain(y) > 0) tryL('Anxiety or low mood easing a little', { anx: Math.max(1, +y.anx - 2), sad: Math.max(1, +y.sad - 2), interf: Math.max(1, +y.interf - 2) });
   return out.sort((a, b) => b.d - a.d);
 }
 const art = n => (/^(8|11|18)(\d\d)?$/.test(String(n)) || /^8/.test(String(n)) ? 'an' : 'a');
@@ -243,15 +248,15 @@ const cutEquiv = (d, w = S.w) => { // a loss of d points expressed as a pay cut
 
 function tradeoffs(y, r) {
   const out = [];
-  if (y.unemp) { out.push(`Not working costs about <b>${fmt(r.c.job)}</b> in the research, and it’s one of the few effects people don’t adapt to.`); return out; }
+  if (y.unemp) { out.push(`In the research, being out of work weighs on life satisfaction by about <b>${fmt(r.c.job)}</b> while it lasts. It reflects a hard situation, not a personal failing, and it lifts when people find work.`); return out; }
   if (+y.hours > +y.want && r.c.hours < 0) {
     const pe = cutEquiv(r.c.hours);
     out.push(`You’re working <b>${y.hours} hours</b> when you’d like ${y.want}. That costs about ${fmt(r.c.hours)}${pe != null ? `, about as much as ${art(pe)} ${pe}% pay cut` : ''}.`);
   }
   if (+y.commute > 0 && r.c.commute < -0.005) { const pe = cutEquiv(r.c.commute); out.push(`Your ${y.commute}-minute commute each way costs about ${fmt(r.c.commute)}${pe != null ? ` (like ${art(pe)} ${pe}% pay cut)` : ''}.`); }
-  if (r.c.tired + r.c.family + r.c.worry < -0.1) out.push(`Being tired, worrying about work and losing time with people add up to <b>${fmt(r.c.tired + r.c.family + r.c.worry)}</b>. These usually come with the hours, so they move together.`);
-  if (r.c.cushion < -0.05) out.push(`Money stress costs about <b>${fmt(r.c.cushion)}</b>. In the research, a cushion of savings does more for this than a higher salary.`);
-  if (r.c.income > 0.05 && (r.c.tired + r.c.hours) < -0.15) out.push(`Your pay adds ${fmt(r.c.income)}, while the hours and tiredness that come with the job take ${fmt(r.c.tired + r.c.hours)}.`);
+  if (r.c.tired + r.c.family + r.c.worry < -0.1) out.push(`Feeling worn out, thinking about work when you’re off and having less time for people add up to <b>${fmt(r.c.tired + r.c.family + r.c.worry)}</b>. They often come with long hours, so they tend to move together.`);
+  if (r.c.cushion < -0.05) out.push(`Money stress costs about <b>${fmt(r.c.cushion)}</b>. In the research, savings in the bank ease this more than a higher salary does.`);
+  if (r.c.income > 0.05 && (r.c.tired + r.c.hours) < -0.15) out.push(`Your pay adds ${fmt(r.c.income)}, while the hours and tiredness that come with it take ${fmt(r.c.tired + r.c.hours)}.`);
   return out.slice(0, 3);
 }
 
@@ -262,8 +267,8 @@ function renderModelOutputs() {
   $('#scoreCard').dataset.v = r.score;
   $('#pillScore').textContent = r.score.toFixed(1);
   const diff = r.score - M.BASE;
-  $('#scoreDelta').innerHTML = Math.abs(diff) < 0.05 ? 'Right at the average person’s 7.16' : `<b class="${diff > 0 ? 'up' : 'dn'}">${fmt(diff)}</b> compared with the average person’s 7.16`;
-  $('#scorePct').textContent = `Higher than about ${Math.round(M.percentile(r.score) * 100)}% of answers in the German panel.`;
+  $('#scoreDelta').innerHTML = Math.abs(diff) < 0.05 ? 'Right at the average of 7.16' : `<b class="${diff > 0 ? 'up' : 'dn'}">${fmt(diff, 1)}</b> from the average of 7.16`;
+  $('#scorePct').textContent = 'A starting point for reflection, not a verdict on your life.';
   $('#floor').innerHTML = M.floorChecks(y).map(([l, ok]) => `<li class="${ok ? '' : 'no'}">${l}</li>`).join('');
 
   // story cards
@@ -272,15 +277,15 @@ function renderModelOutputs() {
   const lv = levers(y, S.w);
   const mx = Math.max(0.05, ...up.map(([, v]) => v), ...lv.slice(0, 3).map(l => l.d));
   const mini = (label, v, cls, sub = '') => `<li><div class="mrow"><span>${esc(label)}</span><b>${fmt(v)}</b></div><div class="mbar ${cls}"><i style="width:${Math.min(100, Math.abs(v) / mx * 100)}%"></i></div>${sub ? `<p class="m">${sub}</p>` : ''}</li>`;
-  $('#stLift').innerHTML = up.length ? `<ul class="minis">${up.map(([k, v]) => mini(NAMES[k], v, 'pos', domainOf(k))).join('')}</ul>` : '<p class="m">Nothing is lifting your score above the average yet. That often changes once you fill in your work and people.</p>';
-  $('#stGrow').innerHTML = lv.length ? `<ul class="minis">${lv.slice(0, 3).map(l => mini(l.label, l.d, 'grow', payEquiv(l.d))).join('')}</ul>` : `<p class="m empty">${faceSVG(10, 'tiny')} Nothing within reach would raise your score by much. Your answers are already near the top of each scale.</p>`;
+  $('#stLift').innerHTML = up.length ? `<ul class="minis">${up.map(([k, v]) => mini(NAMES[k], v, 'pos', domainOf(k))).join('')}</ul>` : '<p class="m">Nothing stands out yet. That usually changes once you’ve filled in your work and your people.</p>';
+  $('#stGrow').innerHTML = lv.length ? `<ul class="minis">${lv.slice(0, 3).map(l => mini(l.label, l.d, 'grow', payEquiv(l.d))).join('')}</ul>` : `<p class="m empty">${faceSVG(10, 'tiny')} Nothing within reach would move your score much. You’re already near the top of each scale.</p>`;
   const tr = tradeoffs(y, r);
   $('#stTrade').innerHTML = tr.length ? tr.map(t => `<p>${t}</p>`).join('') : `<p class="m empty">${faceSVG(9, 'tiny')} No big trade-offs show up in your answers.</p>`;
   const avgW = Object.fromEntries(M.WKEYS.map(k => [k, 5])), ra = yScore(y, avgW);
   const pd = M.WKEYS.map(k => [k, (r.c[k] || 0) - (ra.c[k] || 0)]).filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
   $('#stPrio').innerHTML = pd.length
-    ? `<p>Your priorities move your score by <b>${fmt(r.score - ra.score)}</b> compared with weighting everything like the average person.</p><div id="prioBars" class="chart-host"></div>`
-    : `<p class="m empty">${faceSVG(8, 'tiny')} <span>You’re using the research average for every factor. Turn up what matters to you in <button type="button" class="linkbtn" data-step="${stepOf('weights')}" data-go>step 1, Priorities</button>, and this card will show how your choices change the picture.</span></p>`;
+    ? `<p>Weighting things your way moves your score by <b>${fmt(r.score - ra.score)}</b> compared with the average person’s priorities.</p><div id="prioBars" class="chart-host"></div>`
+    : `<p class="m empty">${faceSVG(8, 'tiny')} <span>Everything is weighted like the average person. Change that in <button type="button" class="linkbtn" data-step="${stepOf('weights')}" data-go>Priorities</button> and this card will show what your choices change.</span></p>`;
   if (pd.length) hbars($('#prioBars'), pd.map(([k, v]) => ({ label: NAMES[k], value: v, html: `<b>${NAMES[k]}</b><br>Your weight ${S.w[k]} vs. 5<br>${fmt(v)} points` })), { labelW: 190, width: 460 });
 
   $('#moneyCard').innerHTML = moneyHTML(y, liv(y));
@@ -295,23 +300,25 @@ function renderBreakdown(r = yScore(), lv = levers(S.you, S.w)) {
   if (lv.length) hbars($('#levers'), lv.slice(0, 8).map(l => ({ label: l.label, value: l.d, html: `<b>${esc(l.label)}</b><br>${fmt(l.d)} points<br><span class="m">${payEquiv(l.d)}</span>` })), { labelW: 270, width: 520 });
   else $('#levers').innerHTML = '<p class="note">Nothing in reach would raise your score by much.</p>';
   histogram($('#scoreHist'), M.SOEP_DIST, { mark: r.score, markLabel: 'You', height: 170 });
+  $('#histNote').textContent = `In a large German survey, about ${Math.round(M.percentile(r.score) * 100)}% of people gave an answer below ${r.score.toFixed(1)}. Most people answer between 5 and 9.`;
 }
 
 /** The month's money: taxes, housing, other costs and what's left, plus purchasing power. */
 function moneyHTML(j, L) {
   const c = T.city(j.city), cu = c.cur, grossM = (+j.pay || 0) / 12, taxM = L.tax.total / 12;
   const take = L.take, left = take - L.rent - L.other;
-  const parts = [['tax', 'Taxes', j.takeAuto ? taxM : Math.max(0, grossM - take)], ['rent', 'Housing', L.rent], ['other', 'Everything else', L.other], ['left', left >= 0 ? 'Left over' : 'Short each month', Math.abs(left)]];
+  const parts = [['tax', 'Taxes', j.takeAuto ? taxM : Math.max(0, grossM - take)], ['rent', 'Rent', L.rent], ['other', 'Everything else', L.other], ['left', left >= 0 ? 'Left to save' : 'Short each month', Math.abs(left)]];
+  const tag = { tax: j.takeAuto ? 'estimate' : 'your number', rent: j.rentAuto ? 'typical, from data' : 'your number', other: j.otherAuto ? 'placeholder' : 'your number', left: '' };
   const tot = Math.max(1, parts.reduce((a, [, , v]) => a + v, 0));
   const real = T.toUSDReal(take, j.city);
   const pp = c.cur === 'CAD'
-    ? `At purchasing-power parity (C$${T.FX.ppp.toFixed(2)} buys what US$1 buys), that take-home is worth about <b>${T.money(real)}</b> a month in U.S. prices. Price differences between Canadian cities aren’t included.`
-    : `${c.name} prices are <b>${Math.abs(c.rpp - 100).toFixed(1)}% ${c.rpp >= 100 ? 'above' : 'below'}</b> the U.S. average, so that take-home buys what about <b>${T.money(real)}</b> would at average prices.`;
+    ? `Adjusted for prices (C$${T.FX.ppp.toFixed(2)} buys about what US$1 buys), that’s like <b>${T.money(real)}</b> a month in the U.S. Price gaps between Canadian cities aren’t included.`
+    : `Prices in ${c.name} are about <b>${Math.round(Math.abs(c.rpp - 100))}% ${c.rpp >= 100 ? 'above' : 'below'}</b> the U.S. average, so that buys what about <b>${T.money(real)}</b> would elsewhere.`;
   return `<div class="flow" role="img" aria-label="Monthly money: ${parts.map(([, l, v]) => `${l} ${T.money(v, cu)}`).join(', ')}">${parts.map(([k, l, v]) => `<i class="f-${k}${k === 'left' && left < 0 ? ' short' : ''}" style="flex-basis:${v / tot * 100}%" data-tip="${esc(`<b>${l}</b><br>${T.money(v, cu)} a month`)}"></i>`).join('')}</div>
-    <dl class="mlist">${parts.map(([k, l, v]) => `<div><dt><span class="sw f-${k}${k === 'left' && left < 0 ? ' short' : ''}"></span>${l}</dt><dd>${T.money(v, cu)}</dd></div>`).join('')}</dl>
-    <p class="m">${T.money(grossM, cu)} a month before tax → <b>${T.money(take, cu)}</b> after tax in ${esc(c.name)} ${j.takeAuto ? `(${Math.round(L.tax.rate * 100)}% of pay; <span class="badge">estimate</span>)` : '(your number)'}. ${pp}</p>
+    <dl class="mlist">${parts.map(([k, l, v]) => `<div><dt><span class="sw f-${k}${k === 'left' && left < 0 ? ' short' : ''}"></span>${l}</dt><dd>${T.money(v, cu)}</dd>${tag[k] ? `<span class="src">${tag[k]}</span>` : ''}</div>`).join('')}</dl>
+    <p class="m">${T.money(grossM, cu)} a month before tax becomes <b>${T.money(take, cu)}</b> after tax in ${esc(c.name)}${j.takeAuto ? ` (about ${Math.round(L.tax.rate * 100)}% goes to tax)` : ''}. ${pp} Change rent and costs in the Money step.</p>
     <details class="taxd"><summary>Tax detail</summary><table><tbody>${L.tax.lines.map(([l, v]) => `<tr><td>${esc(l)}</td><td class="num">${T.money(v, cu)}</td></tr>`).join('')}<tr><th>Total per year</th><th class="num">${T.money(L.tax.total, cu)}</th></tr></tbody></table>
-    <p class="m">2026 rules, single filer, wages only, standard deduction or basic credits. Not included: state disability and family-leave premiums, local taxes outside New York City, retirement contributions and other deductions or credits. Not tax advice.</p></details>`;
+    <p class="m">2026 rules for one person whose income is wages, with the standard deduction or basic credits. Leaves out disability and paid-leave premiums, retirement contributions and other deductions or credits. An estimate, not tax advice.</p></details>`;
 }
 
 function renderMood() {
@@ -319,7 +326,7 @@ function renderMood() {
   const shown = ACTS.filter(a => TOP_ACTS.includes(a.key) || S.extraActs.includes(a.key));
   const rest = ACTS.filter(a => !shown.includes(a));
   const m = M.moodScore(y, ACTS);
-  $('#moodBox').innerHTML = `<div class="mood"><span class="n">${fmt(m.total)}</span><span class="m">points of happiness in a typical waking hour, out of 100</span></div>
+  $('#moodBox').innerHTML = `<div class="mood"><span class="n">${fmt(m.total)}</span><span class="m">points of happiness in a typical waking hour (0–100 scale)</span></div>
     <div class="acts">${shown.map(a => {
       const s = y.acts[a.key];
       return `<div class="act"><input type="checkbox" id="act-${a.key}" data-act="${a.key}" ${s.on ? 'checked' : ''} aria-label="${esc(a.label)}"><label for="act-${a.key}">${esc(a.label)} <span class="m">${a.effect == null ? 'you rate it' : '+' + a.effect.toFixed(2)}</span></label>
@@ -336,9 +343,9 @@ const PRESETS = [
   { id: 'lesswork', label: 'Earn 20% less, work 15 fewer hours', set: () => ({ payPct: -20, hoursDelta: -15 }) },
   { id: 'nocommute', label: 'No commute', set: () => ({ commute: 0 }) },
   { id: 'people', label: 'More time with your people', set: y => ({ family: Math.max(1, +y.family - 3) }) },
-  { id: 'rested', label: 'Less tired after work', set: y => ({ tired: Math.max(1, +y.tired - 3) }) },
-  { id: 'cushion', label: 'Build a cash cushion', set: y => ({ stress: Math.max(1, +y.stress - 3) }) },
-  { id: 'outsource', label: 'Pay for time-saving help', set: y => ({ buytime: Math.min(10, +y.buytime + 4) }) },
+  { id: 'rested', label: 'Feel less worn out', set: y => ({ tired: Math.max(1, +y.tired - 3) }) },
+  { id: 'cushion', label: 'Build some savings', set: y => ({ stress: Math.max(1, +y.stress - 3) }) },
+  { id: 'outsource', label: 'Pay for some help at home', set: y => ({ buytime: Math.min(10, +y.buytime + 4) }) },
   { id: 'married', label: 'Get married', set: () => ({ partner: 'married' }) },
   { id: 'double', label: 'Double your pay', set: () => ({ payPct: 100 }) },
 ];
@@ -368,36 +375,36 @@ function renderWhatIf() {
   const val = (k, dflt) => wi[k] ?? dflt;
   const coupled = COUPLED.includes(val('partner', y.partner));
   $('#wiControls').innerHTML = `
-    ${y.unemp ? '<p class="help">You said you’re not working right now, so job changes have no effect. Change that in <a href="#/model">Your model</a>.</p>' : ''}
+    ${y.unemp ? '<p class="help">You said you’re not working right now, so job changes won’t show up. You can change that in <a href="#/model">Your model</a>.</p>' : ''}
     <p class="lever-h">Work and pay</p>
     ${slider('wi.payPct', `Pay change <span class="m">from ${mny(+y.pay, y)}</span>`, '−60%', '+100%', { min: -60, max: 100, step: 5, f: 'pct', value: val('payPct', 0) })}
     ${slider('wi.hoursDelta', `Hours a week <span class="m">you work ${y.hours}, want ${y.want}</span>`, '−40', '+30', { min: -40, max: 30, f: 'dh', value: val('hoursDelta', 0) })}
-    <label class="tog"><input type="checkbox" id="wiLink" ${S.wiLink ? 'checked' : ''}> <span>Fewer hours also means less tired and more time with people</span>${info('My assumption, not a study’s: tiredness and time taken from people each fall 1 point per 10 hours cut.')}</label>
+    <label class="tog"><input type="checkbox" id="wiLink" ${S.wiLink ? 'checked' : ''}> <span>Assume fewer hours also means less tired and more time for people</span>${info('My assumption, not a study’s: for every 10 hours cut, feeling worn out and losing time with people each drop 1 point.')}</label>
     ${slider('wi.commute', 'Commute, one way', '0 min', '2 hours', { min: 0, max: 120, step: 5, f: 'min', value: val('commute', +y.commute) })}
     <details class="more"><summary>More about work</summary>
-    ${slider('wi.tired', 'Tired after work', 'Never', 'Every day', { value: val('tired', +y.tired) })}
-    ${slider('wi.family', 'Work takes time from partner, family, friends', 'Never', 'Always', { value: val('family', +y.family) })}
-    ${slider('wi.worry', 'Worrying about work when off', 'Never', 'Always', { value: val('worry', +y.worry) })}
+    ${slider('wi.tired', 'Worn out after work', 'Never', 'Every day', { value: val('tired', +y.tired) })}
+    ${slider('wi.family', 'Work cuts into time with people', 'Never', 'Always', { value: val('family', +y.family) })}
+    ${slider('wi.worry', 'Thinking about work when off', 'Never', 'Always', { value: val('worry', +y.worry) })}
     ${slider('wi.cowork', 'Supportive coworkers', 'Not at all', 'Very', { value: val('cowork', +y.cowork) })}
     ${slider('wi.wfh', 'Working from home', 'Never', 'Whenever I want', { value: val('wfh', +y.wfh) })}</details>
     <p class="lever-h">Money, place and people</p>
-    <div class="q"><label class="qlab" for="wiCity">Move to ${info('Pay and savings are converted at market exchange rates. Taxes, rent and other costs switch to the new city’s estimates. Unless “adjust pay for local prices” is on, a move within the U.S. changes your money picture but not your score: the research estimates don’t depend on the city.')}</label>${citySel('wiCity', 'data-p="wi.city" data-struct', val('city', y.city))}</div>
+    <div class="q"><label class="qlab" for="wiCity">Move to ${info('Taxes, rent and costs switch to the new city. Pay and savings move across at market exchange rates. Within the U.S., a move changes your money but not your score, unless “Adjust pay for local prices” is on, because the research doesn’t depend on the city.')}</label>${citySel('wiCity', 'data-p="wi.city" data-struct', val('city', y.city))}</div>
     ${slider('wi.stress', 'Stress about money', 'Not at all', 'Very', { value: val('stress', +y.stress) })}
-    ${slider('wi.buytime', 'Paying for time-saving help', 'Never', 'All the time', { value: val('buytime', +y.buytime) })}
+    ${slider('wi.buytime', 'Paying to save time', 'Never', 'All the time', { value: val('buytime', +y.buytime) })}
     <div class="q"><label class="qlab" for="wi.partner">Relationship</label><select id="wi.partner" data-p="wi.partner" data-struct>${PARTNER_OPTS.map(([a, b]) => `<option value="${a}" ${a === val('partner', y.partner) ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
-    ${coupled ? slider('wi.bf', 'Partner is your best friend', 'Not really', 'Completely', { value: val('bf', +y.bf) }) : ''}`;
+    ${coupled ? slider('wi.bf', 'Partner is also your best friend', 'Not really', 'Completely', { value: val('bf', +y.bf) }) : ''}`;
   $('#wiControls').querySelectorAll('input[type=range]').forEach(pctFill);
   renderWhatIfOut();
 }
 function renderWhatIfOut() {
   const y = S.you, z = applyWI(y, S.wi, S.wiLink);
   const a = yScore(y), b = yScore(z), d = b.score - a.score;
-  $('#wiNow').textContent = a.score.toFixed(2);
-  tween($('#wiThen'), b.score, { digits: 2 });
+  $('#wiNow').textContent = a.score.toFixed(1);
+  tween($('#wiThen'), b.score, { digits: 1 });
   const dEl = $('#wiDelta');
   dEl.className = 'wi-delta ' + (d > 0.004 ? 'pos' : d < -0.004 ? 'neg' : '');
-  dEl.textContent = Math.abs(d) < 0.005 ? 'Pick a scenario or move a dial to see the change.' : `${fmt(d)} points of life satisfaction`;
-  $('#wiPillScore').textContent = `${b.score.toFixed(2)}  (${fmt(d)})`;
+  dEl.textContent = Math.abs(d) < 0.005 ? 'Pick a scenario, or fine-tune below, to see what changes.' : `${fmt(d)} points${Math.abs(d) < 0.1 ? ', a small change' : ''}`;
+  $('#wiPillScore').textContent = `${b.score.toFixed(1)}  (${fmt(d)})`;
   bloom($('#wiBloom'), b.c, { names: NAMES, score: b.score, size: 300 });
   const ch = Object.keys(b.c).map(k => [k, b.c[k] - a.c[k]]).filter(([, v]) => Math.abs(v) >= 0.005).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1]));
   if (ch.length) hbars($('#wiBars'), ch.map(([k, v]) => ({ label: NAMES[k], value: v })), { labelW: 170, width: 400 });
@@ -409,15 +416,15 @@ function renderWhatIfOut() {
   const wi = S.wi;
   if (wi.hoursDelta && !y.unemp) {
     const band = h => (h > +y.want ? (M.P.overBand.find(([t]) => h >= t) || [0, 0])[1] : 0);
-    if (band(+y.hours) === band(z.hours)) notes.push(`Your hours stay in the same band (${z.hours > +y.want ? 'still more than you want' : 'at or under what you want'}), so the hours alone change nothing. The research finds hours don’t matter by themselves; working more than you want does (Wooden, Warren and Drago 2009).`);
-    else notes.push('Working more than you want costs −0.13 at 35–40 hours, −0.16 at 41–49 and −0.21 at 50+ (Wooden, Warren and Drago 2009). Under 35 hours isn’t estimated.');
+    if (band(+y.hours) === band(z.hours)) notes.push(`Why so little change from the hours? You’d still be ${z.hours > +y.want ? 'working more than you’d like, in the same range' : 'at or under the hours you’d like'}. The study measures the gap in ranges, not hour by hour (Wooden, Warren and Drago 2009), so the change only shows up once you cross into a new range.`);
+    else notes.push('Working more than you’d like costs −0.13 at 35–40 hours, −0.16 at 41–49 and −0.21 at 50 or more (Wooden, Warren and Drago 2009). The study has no estimate under 35 hours.');
   }
-  if (wi.payPct) notes.push(`Pay counts in percentages: a ${Math.abs(wi.payPct)}% ${wi.payPct < 0 ? 'cut' : 'raise'} moves your score the same amount at any salary (0.323 per log point, Stutzer and Frey 2006).`);
-  if (wi.commute != null && wi.commute !== +y.commute) notes.push('Each minute of daily commuting is worth about −0.002 points, from comparing lottery wins with commuting studies (Lindqvist et al. 2020, §5.3).');
-  if (wi.partner && wi.partner !== y.partner) notes.push('Part of the marriage effect is selection: happier people are more likely to marry. Stutzer and Frey find about 0.31 remains when following the same people.');
+  if (wi.payPct) notes.push(`Pay counts in percentages: a ${Math.abs(wi.payPct)}% ${wi.payPct < 0 ? 'cut' : 'raise'} moves the score the same amount at any salary (Stutzer and Frey 2006).`);
+  if (wi.commute != null && wi.commute !== +y.commute) notes.push('Each minute of daily commuting costs about 0.002 points, an estimate that compares lottery wins with commuting studies (Lindqvist et al. 2020, §5.3).');
+  if (wi.partner && wi.partner !== y.partner) notes.push('Part of the link between marriage and happiness is that happier people are more likely to marry. Stutzer and Frey still find an effect when they follow the same people over time.');
   if (z.city !== y.city) notes.push(S.adjust || T.city(z.city).cur !== T.city(y.city).cur ? 'Moving changes how your pay is read: it is converted between currencies' + (S.adjust ? ' and restated in U.S.-average prices.' : '.') : 'The score doesn’t change with a move inside the U.S. unless you turn on “adjust pay for local prices” in Your model, Money step. The money picture above does change.');
-  if (S.wiLink && (wi.hoursDelta || 0) < 0) notes.push('Your linked assumption is on: tiredness and time taken from people fall with the hours you cut.');
-  notes.push('These are average effects from studies of other people, not a forecast for you.');
+  if (S.wiLink && (wi.hoursDelta || 0) < 0) notes.push('You’ve assumed fewer hours also means less tiredness and more time for people.');
+  notes.push('These are average effects from studies of many people, not a forecast for you.');
   $('#wiNotes').innerHTML = notes.map(n => `<p>${n}</p>`).join('');
 }
 
@@ -463,9 +470,9 @@ function renderCareerOut() {
   [...$('#carRes').children].forEach((node, i) => {
     const r = R[i], rank = order.indexOf(i), j = C[i];
     node.classList.toggle('top', rank === 0 && C.length > 1);
-    node.querySelector('.rank').textContent = C.length < 2 ? 'Your option' : rank === 0 ? 'Highest for your priorities' : `#${rank + 1} for your priorities`;
+    node.querySelector('.rank').textContent = C.length < 2 ? 'Your option' : rank === 0 ? 'Best fit for your priorities' : `#${rank + 1} for your priorities`;
     node.querySelector('.nm').innerHTML = `<span>${esc(j.name || 'Career ' + (i + 1))}</span><span class="m">${esc(T.city(j.city).name)}</span>`;
-    tween(node.querySelector('.sc'), r.score, { digits: 2 });
+    tween(node.querySelector('.sc'), r.score, { digits: 1 });
     node.querySelector('.meta').innerHTML = `${mny(r.L.take, j)} a month after tax · ${r.save >= 0 ? 'saves' : 'short'} ${mny(Math.abs(r.save), j)}`;
     node.querySelector('.meter i').style.width = `${r.score * 10}%`;
   });
@@ -473,7 +480,8 @@ function renderCareerOut() {
   else {
     const [a, b] = order, A = C[a], B = C[b];
     const items = Object.keys(R[a].c).map(k => [k, R[a].c[k] - R[b].c[k]]).filter(([, v]) => Math.abs(v) >= 0.005).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1])).slice(0, 8);
-    $('#carDiffSub').innerHTML = `Between the top two. Bars to the right favour <b>${esc(A.name)}</b>, to the left <b>${esc(B.name)}</b>. Gap: ${(R[a].score - R[b].score).toFixed(2)} points.`;
+    const gap = R[a].score - R[b].score;
+    $('#carDiffSub').innerHTML = `<b>${esc(A.name)}</b> vs. <b>${esc(B.name)}</b>, ${gap.toFixed(2)} points apart${gap < 0.1 ? ', close enough to call a tie' : ''}. Bars to the right favour ${esc(A.name)}.`;
     hbars($('#carDiff'), items.map(([k, v]) => ({ label: NAMES[k], value: v, html: `<b>${NAMES[k]}</b><br>${fmt(v)} points in favour of ${esc(v >= 0 ? A.name : B.name)}` })), { labelW: 200, width: 480 });
     const scorer = (y, j, ww) => cScore(j, ww);
     const flips = M.WKEYS.map(k => ({ k, t: M.crossover(S.you, A, S.you, B, S.w, k, scorer) })).filter(f => f.t != null && f.t >= 0 && f.t <= 10)
@@ -481,7 +489,7 @@ function renderCareerOut() {
     $('#carFlip').innerHTML = flips.length ? flips.map(f => {
       const up = f.t > S.w[f.k];
       return `<p>If <b>${PRIO[f.k].toLowerCase()}</b> mattered ${up ? 'more than' : 'less than'} <b>${f.t.toFixed(1)}/10</b> to you (now ${S.w[f.k]}), <b>${esc(B.name)}</b> would come out ahead.</p>`;
-    }).join('') : '<p>No single priority between 0 and 10 flips the order. The gap comes from several factors at once, or from parts of life that aren’t weighted.</p>';
+    }).join('') : '<p>No single priority would swap them. The gap comes from several things at once, or from parts of life that always count.</p>';
   }
   $('#carMoney').innerHTML = `<table><thead><tr><th>Career</th><th>City</th><th class="num">Pay</th><th class="num">Taxes</th><th class="num">Take-home / mo</th><th class="num">Rent / mo</th><th class="num">Other / mo</th><th class="num">Left / mo</th><th class="num">Take-home, U.S. prices ${info('Take-home ÷ the city’s price level (BEA Regional Price Parity, 2024), or converted at purchasing-power parity for Canada. Shown in U.S. dollars.')}</th></tr></thead><tbody>
     ${C.map((j, i) => { const L = R[i].L; return `<tr><td><span class="swatch" style="--c:${COLORS[j.color]}"></span>${esc(j.name)}</td><td>${esc(T.city(j.city).name)}</td><td class="num">${mny(+j.pay, j)}</td><td class="num">${j.takeAuto ? mny(L.tax.total, j) : '—'}</td><td class="num">${mny(L.take, j)}</td><td class="num">${mny(L.rent, j)}</td><td class="num">${mny(L.other, j)}</td><td class="num ${R[i].save < 0 ? 'cell-neg' : ''}">${mny(R[i].save, j)}</td><td class="num">${T.money(T.toUSDReal(L.take, j.city))}</td></tr>`; }).join('')}</tbody></table>`;
@@ -515,13 +523,13 @@ function pathSeries(path) {
 function renderLife() {
   const L = S.life;
   $('#lifeCtrl').innerHTML = `
-    <div class="grp"><p class="qlab">How much the future counts (β) ${info('Each later year is multiplied by β again. 0.97 is the value used in class; Benjamin et al. (2014, p. 16) infer 0.91 from real choices.')}</p><div class="seg" role="group" aria-label="Discount factor">
+    <div class="grp"><p class="qlab">How much the future counts (β) ${info('Each year further out counts β times as much as the year before. We used 0.97 in class; Benjamin et al. (2014, p. 16) find people act more like 0.91.')}</p><div class="seg" role="group" aria-label="Discount factor">
       <button type="button" data-beta="class" aria-pressed="${L.mode === 'class'}">0.97 · class</button>
       <button type="button" data-beta="benjamin" aria-pressed="${L.mode === 'benjamin'}">0.91 · Benjamin et al.</button>
       <button type="button" data-beta="custom" aria-pressed="${L.mode === 'custom'}">Custom</button></div>
       ${L.mode === 'custom' ? `<div class="q"><div class="qh"><label for="lifeBeta">β</label><output class="val" id="o-lifeBeta">${L.beta.toFixed(2)}</output></div><input type="range" id="lifeBeta" min="0.80" max="1" step="0.01" value="${L.beta}"></div>` : ''}</div>
     <div class="grp"><div class="q" style="border:0;padding:0"><div class="qh"><label for="lifeH">Years to add up</label><output class="val" id="o-lifeH">${L.horizon} yrs</output></div><input type="range" id="lifeH" min="5" max="45" step="1" value="${L.horizon}"></div></div>
-    <div class="grp"><label class="tog"><input type="checkbox" id="lifeAdapt" ${L.adapt ? 'checked' : ''}> <span>Raises fade over time</span>${info('Di Tella et al. (2010): about 65% of a raise’s effect is gone within 4 years. Off by default.')}</label></div>`;
+    <div class="grp"><label class="tog"><input type="checkbox" id="lifeAdapt" ${L.adapt ? 'checked' : ''}> <span>Let raises wear off over time</span>${info('People get used to raises: about 65% of the effect fades within 4 years (Di Tella et al. 2010). Off unless you turn it on.')}</label></div>`;
   $('#lifeCtrl').querySelectorAll('input[type=range]').forEach(pctFill);
   renderPaths(); renderLifeOut();
 }
@@ -547,14 +555,14 @@ function renderLifeOut() {
   const lt = series.map(s => M.lifetime(s.values, L.beta));
   const avg = series.map(s => s.values.reduce((a, b) => a + b, 0) / s.values.length);
   const better = lt[0] >= lt[1] ? 0 : 1, gap = Math.abs(lt[0] - lt[1]);
-  $('#lifeRes').innerHTML = series.map((s, i) => `<div class="cres ${i === better && gap >= 0.005 ? 'top' : ''}" style="--c:${COLORS[i]}"><div class="rank">${i === better && gap >= 0.005 ? 'Higher lifetime score' : 'Lifetime score'}</div>
-    <div class="nm"><span>${esc(s.name)}</span></div><div class="sc">${lt[i].toFixed(2)}</div>
-    <div class="meta">discounted at β = ${L.beta.toFixed(2)} · simple average ${avg[i].toFixed(2)}</div></div>`).join('');
+  $('#lifeRes').innerHTML = series.map((s, i) => `<div class="cres ${i === better && gap >= 0.005 ? 'top' : ''}" style="--c:${COLORS[i]}"><div class="rank">${i === better && gap >= 0.005 ? 'Higher over a lifetime' : 'Over a lifetime'}</div>
+    <div class="nm"><span>${esc(s.name)}</span></div><div class="sc">${lt[i].toFixed(1)}</div>
+    <div class="meta">${lt[i].toFixed(2)} with β = ${L.beta.toFixed(2)} · ${avg[i].toFixed(2)} without discounting</div></div>`).join('');
   lines($('#lifeChart'), series, { labels: false });
   $('#lifeChart').insertAdjacentHTML('afterbegin', `<div class="legend-row">${series.map(s => `<span><span class="sw" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('')}</div>`);
   weightStrip($('#lifeStrip'), L.beta, H);
   const share5 = M.weightShare(L.beta, Math.min(5, H), H);
-  $('#lifeNote').innerHTML = `With β = ${L.beta.toFixed(2)}, the first ${Math.min(5, H)} of ${H} years carry <b>${Math.round(share5 * 100)}%</b> of the weight. ${L.beta < 0.95 ? 'A low β rewards paths that are good early.' : 'A β close to 1 treats later years almost like today.'} Each year uses your current life (partner, health, money worries) and only the career changes; savings aren’t carried between years, so scores can differ slightly from “This year”.`;
+  $('#lifeNote').innerHTML = `With β = ${L.beta.toFixed(2)}, the first ${Math.min(5, H)} of ${H} years carry <b>${Math.round(share5 * 100)}%</b> of the weight. ${L.beta < 0.95 ? 'A low β favours paths that are good early.' : 'A β close to 1 counts later years almost as much as today.'} Only the job changes from year to year; the rest of your life stays as you described it, and savings aren’t carried forward, so scores can differ a little from “This year”.`;
 }
 
 // ---------------- method ----------------
@@ -646,6 +654,9 @@ document.addEventListener('toggle', e => {
 }, true);
 
 document.addEventListener('click', e => {
+  // in-page links on the Method page (#m-…) scroll instead of being read as a route
+  const ia = e.target.closest('a[href^="#m-"]');
+  if (ia) { e.preventDefault(); const t = document.getElementById(ia.getAttribute('href').slice(1)); if (t) { t.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('info')) { e.preventDefault(); const r = b.getBoundingClientRect(); showTip(esc(b.dataset.tip), r.left + r.width / 2, r.top); return; }
   if (b.dataset.step != null) {
@@ -701,7 +712,7 @@ addEventListener('scroll', hideTip, { passive: true });
 async function share(btn) {
   const r = yScore(), lv = levers(S.you, S.w)[0];
   const url = location.origin + location.pathname;
-  const txt = `My modelled life satisfaction: ${r.score.toFixed(1)}/10 (the average person is 7.16).${lv ? ` My biggest lever: ${lv.label.toLowerCase()} (${fmt(lv.d)}).` : ''} Build your own: ${url}`;
+  const txt = `I tried How to Be Happy, a model built from happiness research. My score: ${r.score.toFixed(1)}/10 (average 7.16).${lv ? ` The change that would help most: ${lv.label.toLowerCase()}.` : ''} Try it: ${url}`;
   try { await navigator.clipboard.writeText(txt); btn.innerHTML = `${faceSVG(10, 'tiny')} Copied`; }
   catch { window.prompt('Copy this summary:', txt); }
   setTimeout(() => { btn.textContent = 'Copy a summary'; }, 2200);

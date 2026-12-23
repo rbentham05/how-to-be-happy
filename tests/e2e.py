@@ -36,6 +36,12 @@ with sync_playwright() as p:
     pg.wait_for_timeout(900)
     pg.wait_for_timeout(800); s = pg.inner_text('#scoreNum'); checks += 1
     if s != '7.1': fails.append(f'default score shows {s}, expected 7.1')
+    # Method page: in-page links scroll and stay on Method
+    pg.goto(URL + '#/method'); pg.wait_for_timeout(400)
+    for a in pg.eval_on_selector_all('.toc a', 'as => as.map(a => a.getAttribute("href"))'):
+        pg.click(f'.toc a[href="{a}"]'); pg.wait_for_timeout(250); checks += 1
+        if pg.is_hidden('#v-method'): fails.append(f'Method link {a} left the Method page')
+    pg.goto(URL + '#/model'); pg.wait_for_timeout(600)
     checks += 1
     if abs(float(pg.evaluate("document.getElementById('scoreCard').dataset.v")) - 7.0588) > 0.01: fails.append('default score not 7.06')
 
@@ -98,7 +104,7 @@ with sync_playwright() as p:
     pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
     pg.click('#shareBtn'); pg.wait_for_timeout(200)
     clip = pg.evaluate('navigator.clipboard.readText()'); checks += 1
-    if 'life satisfaction' not in clip or '$' in clip: fails.append(f'share text: {clip!r}')
+    if 'How to Be Happy' not in clip or '$' in clip: fails.append(f'share text: {clip!r}')
 
     # ---- what if ----
     pg.goto(URL + '#/whatif'); pg.wait_for_timeout(500)

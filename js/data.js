@@ -51,7 +51,7 @@ export const PARAMS = [
   { name: 'Long-term health condition', value: '0 / −0.04 / −0.14 / −0.41', type: 'e', ref: 'wooden', loc: 'Tables 4–5', design: 'Fixed effects, Australia', strength: 'Within-person',
     how: 'None / mild / moderate / severe; average of men and women, preferred model.' },
   { name: 'Pay', value: '0.323 × ln(pay ÷ $87,460)', type: 'e', ref: 'sf06', loc: 'Table 1', design: 'German panel, pooled; lottery evidence (Lindqvist et al. 2020) confirms money matters', strength: 'Association',
-    how: 'Log income: doubling pay adds 0.323 × ln 2 = 0.22. $87,460 is the reference point where the pay term is zero (assumption: approximate U.S. median household income).' },
+    how: 'Log income: doubling pay adds 0.323 × ln 2 = 0.22. The estimate is for household income. $87,460, U.S. median household income in 2025 (Census Bureau, Income in the United States: 2025), is the point where the pay term is zero; choosing it is an assumption.' },
   { name: 'Hours over what you want', value: '−0.13 / −0.16 / −0.21', type: 'e', ref: 'wooden', loc: 'Tables 4–5', design: 'Fixed effects, Australia', strength: 'Within-person',
     how: 'Working more than you want at 35–40, 41–49 or 50+ hours. Under 35 hours isn’t estimated, so it scores 0. Hours alone don’t matter (De Neve and Ward: 0.002 per hour, not significant).' },
   { name: 'Tired after work', value: 'up to −0.38', type: 'c', ref: 'deneve', loc: 'Table 9', design: 'Cross-section, Europe, n = 11,555', strength: 'Association', how: '−0.210 SD × 1.81.' },
@@ -77,11 +77,11 @@ export const PARAMS = [
   { name: 'Free-time mood (separate)', value: 'concert +9.29 … social media +0.56', type: 'e', ref: 'bryson', loc: 'Table 3', design: 'Smartphone pings, within-person, n ≈ 21,000', strength: 'Within-person', how: 'Happiness (0–100) while doing each activity × your weekly hours ÷ 104.7 waking hours (24 − 9.04 hours of sleep, BLS 2025, × 7). Mind wandering: −8.79 vs. the average 46.9% (Killingsworth and Gilbert 2010). Not added to life satisfaction.' },
 ];
 
-export const NAMES = { job: 'Having a job', partner: 'Partner', cushion: 'Money worries', mental: 'Mental health', health: 'Physical health',
-  income: 'Pay', hours: 'Hours over what you want', tired: 'Tired after work', worry: 'Worrying about work', family: 'Work taking your time with people',
-  cowork: 'Coworkers', secure: 'Job security', boss: 'Last-minute schedules', wfh: 'Working from home', commute: 'Commute', buytime: 'Buying back time',
-  kids: 'First child', growth: 'Variety and learning', promo: 'Room to be promoted', control: 'Control over your work', safety: 'Physical risk',
-  flex: 'Setting your own hours', invest: 'Investments' };
+export const NAMES = { job: 'Having a job', partner: 'Relationship', cushion: 'Money worries', mental: 'Mental health', health: 'Physical health',
+  income: 'Pay', hours: 'Working more than you’d like', tired: 'Worn out after work', worry: 'Thinking about work when off', family: 'Less time with your people',
+  cowork: 'Coworkers', secure: 'Job security', boss: 'Last-minute schedules', wfh: 'Working from home', commute: 'Commute', buytime: 'Paying to save time',
+  kids: 'First child', growth: 'Variety and learning', promo: 'Room to grow at work', control: 'Say in how you work', safety: 'Physical risk',
+  flex: 'Choosing your hours', invest: 'Investments' };
 
 export const WLABEL = { income: 'Pay', hours: 'Working more hours than you want', tired: 'Being tired after work', worry: 'Worrying about work',
   family: 'Work taking time from partner, family, friends', cowork: 'Supportive coworkers', secure: 'Job security', growth: 'Variety and learning',
@@ -90,18 +90,18 @@ export const WLABEL = { income: 'Pay', hours: 'Working more hours than you want'
 
 // [key, question, low label, high label]
 export const JOBQ = [
-  ['tired', 'How tired are you after work?', 'Never', 'Every day'],
-  ['family', 'How often does work take time from your partner, family or friends?', 'Never', 'Always'],
-  ['worry', 'How often do you worry about work when you’re off?', 'Never', 'Always'],
+  ['tired', 'How often are you worn out after work?', 'Never', 'Every day'],
+  ['family', 'How often does work cut into time with the people you care about?', 'Never', 'Always'],
+  ['worry', 'How often do you think about work when you’re off?', 'Never', 'Always'],
   ['cowork', 'How supportive are your coworkers?', 'Not at all', 'Very'],
-  ['secure', 'How secure is the job?', 'Could lose it any day', 'Rock solid'],
-  ['boss', 'How often is your schedule changed at the last minute?', 'Never', 'All the time'],
+  ['secure', 'How secure does your job feel?', 'Could go any day', 'Rock solid'],
+  ['boss', 'How often does your schedule change at the last minute?', 'Never', 'All the time'],
   ['wfh', 'How much can you work from home?', 'Never', 'Whenever I want'],
   ['growth', 'How much variety and learning is there?', 'Same every day', 'Always new'],
-  ['promo', 'How good are the chances of promotion?', 'None', 'Very good'],
-  ['control', 'How much control do you have over how and how fast you work?', 'None', 'Full'],
-  ['flex', 'Can you set your own start and finish times?', 'Never', 'Fully'],
-  ['safety', 'How physically risky is the job?', 'Not at all', 'Very'],
+  ['promo', 'How good are your chances of promotion?', 'None', 'Very good'],
+  ['control', 'How much say do you have in how you work?', 'None', 'Full'],
+  ['flex', 'Can you choose when you start and finish?', 'Never', 'Fully'],
+  ['safety', 'How physically risky is the work?', 'Not at all', 'Very'],
 ];
 
 const job = o => Object.assign({ pay: 100000, take: 6000, hours: 45, tired: 4, worry: 4, family: 3, cowork: 7, secure: 7, growth: 7, promo: 6,
@@ -135,9 +135,9 @@ export const ACTS = [
 ].map(([key, label, effect, h]) => ({ key, label, effect, h }));
 export const TOP_ACTS = ['exercise', 'social', 'walk', 'music', 'tv'];
 
-export const PARTNER_OPTS = [['single', 'Single'], ['dating', 'Dating'], ['together', 'Living together'], ['married', 'Married'], ['separated', 'Separated or divorcing'], ['widowed', 'Widowed']];
-export const KID_OPTS = [['none', 'No kids'], ['exp', 'Expecting within a year'], ['born', 'Born this year'], ['1-2', '1–2 years old'], ['3-4', '3–4 years old'],
-  ['5-9', '5–9 years old'], ['10-18', '10–18 years old'], ['adult', 'Grown up']];
+export const PARTNER_OPTS = [['single', 'Single'], ['dating', 'Dating'], ['together', 'Living together'], ['married', 'Married'], ['separated', 'Separated or going through a divorce'], ['widowed', 'Widowed']];
+export const KID_OPTS = [['none', 'No kids'], ['exp', 'Expecting our first'], ['born', 'First child born this year'], ['1-2', 'Oldest is 1–2'], ['3-4', 'Oldest is 3–4'],
+  ['5-9', 'Oldest is 5–9'], ['10-18', 'Oldest is 10–18'], ['adult', 'Kids are grown up']];
 export const HEALTH_OPTS = [['none', 'No'], ['mild', 'Yes, mild'], ['moderate', 'Yes, moderate'], ['severe', 'Yes, severe']];
 
 // Data behind the money layer (taxes, rent, prices). Shown on the Method page.
